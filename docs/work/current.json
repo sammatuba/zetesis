@@ -8,9 +8,9 @@
     "region": "asia-southeast1",
     "public_url": "https://openpaper-1061746501640.asia-southeast1.run.app"
   },
-  "next_action": "Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research resumes at the provenance pilot design, which moved to ai-safety/projects/2026-12-provenance-pilot on 2026-12-04 (see research_organization).",
+  "next_action": "Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
   "blocked_on": [],
-  "updated": "2026-12-04",
+  "updated": "2026-12-14",
   "done": [
     "bootstrap (project, billing, APIs, registry, SA, queue, GCS bucket+CORS+HMAC)",
     "Cloud Build 98fc719b: 5 images",
@@ -666,6 +666,28 @@
       "intent": "docs/work/INTENT-reading-comparison.md",
       "status": "Local two-record comparison and claim handoff. Uses a fixed question and the existing investigation draft."
     }
+  },
+  "research_organization": {
+    "strategy": "docs/work/STRATEGY-research-organization.md",
+    "date": "2026-12-04",
+    "status": "Approved by the owner and carried out 2026-12-04. ai-safety made private on GitHub and pushed; critical-infrastructure-research pushed. No application code, live project or cloud setting changed.",
+    "moved_to_ai_safety": {
+      "source_commit": "8e70bd81",
+      "provenance_pilot": "projects/2026-12-provenance-pilot/design/ (protocol and generator, byte for byte)",
+      "collusion_packet": "projects/2026-10-apart-collusion-sprint/followup-2026-11-04/ (was docs/research/ai-reviewer-collusion and scripts/research/collusion_cases.py)",
+      "source_snapshots": "sources/collusion-r1-2026-11-04/ (was .meos/artifacts/collusion-r1-sources)"
+    },
+    "bindings": {
+      "a5cf0e26-f8dd-424c-a452-dbcf6ebba946": "ai-safety/projects/2026-10-apart-collusion-sprint (submitted)",
+      "d09022ca-d560-4236-9757-32fd763b6d67": "critical-infrastructure-research/hackathon (submitted)",
+      "297d4b9c-e11a-474a-8d5e-6dcf98e6ee28": "ai-safety/projects/2026-10-ai-safety-landscape",
+      "e6391ec7-a501-570a-9188-ddbffe62eba4": "ai-safety/projects/2026-12-provenance-pilot",
+      "note": "All four checked online 2026-12-04, with a first snapshot in each folder. State read on 2026-12-14: the TARA capstone folder (ai-safety/projects/2026-11-tara-project) is bound locally to c609d5ed, a direction that was dropped; no OpenPaper project holds the final topic."
+    },
+    "followup_2026_12_14": "Approved by the owner 2026-12-14 (\"approve the guide arrangement and do the housekeeping\"). Research CLI sessions start in ai-safety. The owner writes; an assistant guides. First guided pass: the capstone done again by hand in a new OpenPaper project that the owner creates. The twelve steps are a draft. Recorded in ai-safety as D-078 and in its AGENTS.md section 9 (three commits, pushed 2026-12-14). Research notes moved from this repository's Claude memory to that of ai-safety. Lucilio: principles compared, no work proposed.",
+    "open": [],
+    "recommendation": "OpenPaper is the hub for question, reading, findings, claims, manuscript and review. Research repositories hold code, frozen protocols, run outputs and shared vocabulary. One binding file per project. The openpaper repository holds no research content.",
+    "supersedes": "The 2026-11-04 ownership boundary in STRATEGY-project-workspaces-and-research.md"
   },
   "work_id": "reading-first",
   "references": [
