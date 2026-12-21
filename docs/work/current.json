@@ -1,6 +1,6 @@
 {
   "intent": "docs/work/AUDIT-openpaper-research-workflow.md",
-  "phase": "Peer-review tracker, connector resume of the saved investigation and reader-chosen finding passage are live on openpaper-00054-sos.",
+  "phase": "The fork is renamed to Zetesis and the ties to the original Open Paper are cut; live on openpaper-00056-yey.",
   "branch": "master",
   "gcp": {
     "project": "openpaper-sammatuba",
@@ -8,9 +8,9 @@
     "region": "asia-southeast1",
     "public_url": "https://openpaper-1061746501640.asia-southeast1.run.app"
   },
-  "next_action": "Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
+  "next_action": "For the owner after the rename of 2026-12-21 (docs/work/VERIFICATION-cut-upstream-ties.md): refresh the ChatGPT connector, rename the application on Google's consent screen, set CROSSREF_MAILTO, and confirm the three calls listed there. Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
   "blocked_on": [],
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "done": [
     "bootstrap (project, billing, APIs, registry, SA, queue, GCS bucket+CORS+HMAC)",
     "Cloud Build 98fc719b: 5 images",
@@ -706,9 +706,11 @@
     "docs/work/AUDIT-openpaper-research-workflow.md",
     "docs/work/STRATEGY-evidence-handoffs.md",
     "docs/work/INTENT-manuscript-peer-review.md",
-    "docs/work/VERIFICATION-manuscript-peer-review.md"
+    "docs/work/VERIFICATION-manuscript-peer-review.md",
+    "docs/work/INTENT-cut-upstream-ties.md",
+    "docs/work/VERIFICATION-cut-upstream-ties.md"
   ],
-  "status": "Released on openpaper-00054-sos at 100% traffic (images master-5a7dce01). Rollback is openpaper-00052-rob.",
+  "status": "Released on openpaper-00056-yey at 100% traffic (images master-f0f11650). Rollback is openpaper-00054-sos.",
   "blockers": [],
   "single_release_line": {
     "intent": "docs/work/INTENT-single-release-line.md",
@@ -739,5 +741,21 @@
     },
     "rollback": "openpaper-00024-gzp / master-c772fba2",
     "registry_size_2026_11_30": "5.2 GB (from about 55 GB before the cut)"
+  },
+  "rename_zetesis": {
+    "intent": "docs/work/INTENT-cut-upstream-ties.md",
+    "verification": "docs/work/VERIFICATION-cut-upstream-ties.md",
+    "date": "2026-12-21",
+    "commit": "f0f11650",
+    "status": "Released and pushed. The visible name is Zetesis. The identifier openpaper stays in saved formats, storage keys, cloud resource names, the repository and the folder.",
+    "owner_steps": [
+      "Refresh the ChatGPT connector and rename it there if wanted",
+      "Rename the application on Google's sign-in consent screen",
+      "Set CROSSREF_MAILTO to an address of the owner's",
+      "Confirm or reverse: legal pages removed, demo.gif deleted, placeholder mark"
+    ],
+    "follow_up": [
+      "Remove the subscription, billing and referral code"
+    ]
   }
 }
