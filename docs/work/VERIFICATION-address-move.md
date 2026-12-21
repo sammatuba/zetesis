@@ -30,7 +30,8 @@ Old addresses: `papers.sammatuba.workers.dev/projects/abc?tab=read`, `papers.sam
 
 ## Not checked
 
-- A sign-in. Nobody has signed in on the new address, and no page behind sign-in was opened on any Zetesis revision.
+- A sign-in, at the time of the cutover. Later the service log of `openpaper-00061-van` showed one (see below). That is read from the log; the owner did not report it. The revision live at the end, `openpaper-00064-kim`, had no signed-in use when this record was closed.
+- A PDF upload through the jobs service. Its revision `openpaper-jobs-00013-6f8` started and logged no error, and has run no task. Fallback: `gcloud run services update-traffic openpaper-jobs --region asia-southeast1 --to-revisions=openpaper-jobs-00012-ztl=100`.
 - A PDF opened from the bucket at the new address.
 - A connected assistant at `https://zetesis.sammatuba.com/api/mcp`.
 
@@ -46,7 +47,7 @@ The jobs service can stay on its new revision: the task it lost was only ever qu
 ## What the move costs
 
 - A sign-in at the new address. The session cookie belonged to the old one.
-- Drafts that a browser kept for the old address stay with it. They can be reached again only by turning the redirect off.
+- Drafts that a browser kept for the old address stay with it. While the redirect existed they could be reached by turning it off. Since the old hostnames were removed they cannot be reached.
 - A connected assistant must be added again at `https://zetesis.sammatuba.com/api/mcp`. Its tokens were issued for the old address.
 - The folder bindings in `ai-safety` store the old address, and `workspace.py` refuses an online check against a different one. It has no command to move a binding. Not built.
 
@@ -67,6 +68,14 @@ The owner approved the full cleanup on 2026-12-21 ("yes ok with full cleanup"), 
 - To the release before the second review fixes: `gcloud run services update-traffic openpaper --region asia-southeast1 --to-revisions=openpaper-00061-van=100`.
 - The address cannot be rolled back by a command any more. The old hostnames and the revisions built for them are gone. To bring one back, follow "To move the address" in `deploy/README.md`.
 - The "Rollback" section above describes the state before this cleanup and no longer applies.
+
+## Checked at the end
+
+- A new folder can be bound at the new address in a root that holds a binding at the old one (tried in a temporary folder with `workspace.py bind`). Moving an existing binding to the new address is refused, as before.
+- `papers.jansammat26.workers.dev`, an origin that the bucket rule listed and no record explained, does not resolve. It was dropped from the rule with the other old origin.
+- `docs/work/corpus-manifest.json` holds no address of the old origin. The service file sets no Zotero keys.
+- More was deleted than the list shown to the owner named: `openpaper-00060-nax` and its two images, which that list kept as a fallback with the billing code, went in the second pass after the sign-in was seen; and all 61 build source archives were removed, not only those of the day.
+- The description and website of the GitHub repository still read "Open Paper" and `https://openpaper.ai`. Not changed; it is a setting of the repository and is asked of the owner.
 
 ## Left for the owner
 
