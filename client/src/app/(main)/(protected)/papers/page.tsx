@@ -1,6 +1,6 @@
 "use client"
 
-import { fetchFromApi } from "@/lib/api";
+import { fetchFromApi, refusalMessage } from "@/lib/api";
 import { useCallback, useEffect, useState } from "react";
 import { PaperItem, MinimalJob } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
@@ -185,7 +185,7 @@ function PapersPageContent() {
             router.push(`/projects/${project.id}`);
         } catch (error) {
             console.error("Failed to create project", error);
-            toast.error("Failed to create project.");
+            toast.error(refusalMessage(error, "Failed to create project."));
         } finally {
             setCreateProjectDialogOpen(false);
             setPapersForNewProject([]);

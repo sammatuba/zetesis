@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { fetchFromApi } from "@/lib/api";
+import { fetchFromApi, refusalMessage } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 
 export default function CreateProjectPage() {
@@ -28,7 +28,7 @@ export default function CreateProjectPage() {
 			});
 			router.push(`/projects/${project.id}`);
 		} catch (err) {
-			setError("Failed to create project. Please try again.");
+			setError(refusalMessage(err, "Failed to create project. Please try again."));
 
 			// Keep loading state active during navigation
 			setIsLoading(false);

@@ -123,3 +123,14 @@ export async function getPaperFileUrl(paperId: string): Promise<string | null> {
     const response = await fetchFromApi(`/api/paper/${paperId}/file-url`);
     return response?.file_url ?? null;
 }
+
+/**
+ * The text to show when a request failed: the server's own reason when it
+ * refused the request (403, for example a limit with its number), otherwise
+ * the fallback.
+ */
+export function refusalMessage(error: unknown, fallback: string): string {
+    const refused = (error as { status?: number } | null)?.status === 403;
+    const reason = error instanceof Error ? error.message : "";
+    return refused && reason ? reason : fallback;
+}

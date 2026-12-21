@@ -20,7 +20,7 @@ An assistant working in a separate checkout made the removal in three commits. T
 
 | Check | Result |
 | --- | --- |
-| Server suite (placeholder `GEMINI_API_KEY`) | 759 tests pass, 155 skipped. |
+| Server suite (placeholder `GEMINI_API_KEY`) | 761 tests run: 606 pass and 155 are skipped, none fail. The skipped ones need a database and run in the next row. |
 | Database-backed suites (`scripts/ci/run_isolated_postgres.py`) | 233 pass, none skipped. |
 | `import app.main` with no Stripe key; `import stripe` | The app imports; the package is no longer installed. |
 | Client `tsc --noEmit`, lint, unit scripts, production build | Pass. Four lint warnings, all present before. |
@@ -45,7 +45,18 @@ One browser check failed on the first run. The removal had changed "Your chat cr
 | The refusal of a new project lost the number on the way to the client. | The response carries the reason with the number, and the client dialogs show the limit. |
 | The work record called the branch unmerged. | `current.json` and this record. |
 
-The fixes were not reviewed a second time.
+## Second review
+
+`./meos review --base 5534a0f2`, report `.meos/reviews/20261221T031056Z.md`, verdict **rework** again. It confirmed the first review's findings on the welcome flag, telemetry, the storage unit and the Worker's canonical host as resolved, and found:
+
+| Finding | What was done |
+| --- | --- |
+| The admin form of a user still listed, and could detach, that user's subscription, survey and referral rows. Detaching deletes the row. | The five relationships are left out of the user form and the user details. `tests/test_admin_user_form.py` builds the form and checks that it offers none of them and reads none of their tables; the test fails without the change. |
+| Four places in the client that create a project showed "Failed to create project" when the server refused for the limit, and lost the number. | They show the server's reason on a refusal (403). |
+| The invitation messages gave no number. | They give the limit. |
+| This record said "759 tests pass, 155 skipped", which reads as 759 passing. | The row above gives run, passed and skipped. The same wording in [VERIFICATION-cut-upstream-ties.md](VERIFICATION-cut-upstream-ties.md) means the same: the count is of tests run. |
+
+These fixes were not reviewed a third time.
 
 ## Not checked
 

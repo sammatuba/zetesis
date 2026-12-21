@@ -12,7 +12,7 @@ import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
-import { fetchFromApi, getProjectsForPaper } from '@/lib/api';
+import { fetchFromApi, getProjectsForPaper, refusalMessage } from '@/lib/api';
 import { useProjects } from '@/hooks/useProjects';
 import { useSubscription, isProjectAtLimit } from '@/hooks/useSubscription';
 import { Button } from './ui/button';
@@ -113,7 +113,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
             router.push(`/projects/${project.id}`);
         } catch (error) {
             console.error("Failed to create project", error);
-            toast.error("Failed to create project.");
+            toast.error(refusalMessage(error, "Failed to create project."));
         } finally {
             setCreateProjectDialogOpen(false);
         }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Upload, FolderPlus, Globe2 } from "lucide-react";
 import { UploadModal } from "@/components/UploadModal";
 import { CreateProjectDialog } from "@/components/CreateProjectDialog";
-import { fetchFromApi } from "@/lib/api";
+import { fetchFromApi, refusalMessage } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -101,7 +101,7 @@ export function QuickActions({ onUploadComplete, onProjectCreated, onUploadStart
             }
         } catch (error) {
             console.error("Error creating project:", error);
-            toast.error("Failed to create project. Please try again.");
+            toast.error(refusalMessage(error, "Failed to create project. Please try again."));
         }
     };
 

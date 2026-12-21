@@ -32,6 +32,15 @@ from starlette.responses import RedirectResponse as StarletteRedirect
 logger = logging.getLogger(__name__)
 
 
+LEGACY_USER_RELATIONSHIPS = [
+    User.subscription,
+    User.onboarding,
+    User.referral_code,
+    User.referrals_made,
+    User.referral_received,
+]
+
+
 class UserAdmin(ModelView, model=User):
     column_list = [
         User.id,
@@ -42,6 +51,10 @@ class UserAdmin(ModelView, model=User):
         User.is_blocked,
     ]
     column_searchable_list = [User.email, User.name]
+    # The rows of the removed billing, referral and survey features stay in the
+    # database and are not offered for viewing or editing through a user.
+    form_excluded_columns = LEGACY_USER_RELATIONSHIPS
+    column_details_exclude_list = LEGACY_USER_RELATIONSHIPS
 
     @action(
         name="block_users",

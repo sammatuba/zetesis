@@ -12,7 +12,7 @@ Intent: [INTENT-cut-upstream-ties.md](INTENT-cut-upstream-ties.md). Date: 2026-1
 | Client lint | Passes. One error found and fixed (an unused import in the sign-in page). |
 | Client unit scripts (`test:textfold`) | Pass. |
 | Client production build | Passes; 28 routes, none of the removed pages. |
-| Server suite (`unittest discover -s tests`, with a placeholder `GEMINI_API_KEY`) | 745 tests pass, 155 skipped. Without the placeholder key, 10 modules fail at import because the key is required; that is the state of this machine, which holds no secrets. |
+| Server suite (`unittest discover -s tests`, with a placeholder `GEMINI_API_KEY`) | 745 tests run: 590 pass and 155 are skipped, none fail. Without the placeholder key, 10 modules fail at import because the key is required; that is the state of this machine, which holds no secrets. |
 | Database-backed suites (`scripts/ci/run_isolated_postgres.py`, run with the server's Python) | 233 tests pass, none skipped. They cover sign-in state, the MCP protocol and the MCP tools. |
 | `scripts/research` unit tests | Pass. |
 | Cloudflare worker tests | 2 pass. |
