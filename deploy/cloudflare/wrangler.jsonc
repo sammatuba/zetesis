@@ -12,6 +12,7 @@
     { "pattern": "papers.sammatuba.com", "custom_domain": true }
   ],
   "vars": {
-    "UPSTREAM_ORIGIN": "https://openpaper-1061746501640.asia-southeast1.run.app"
+    "UPSTREAM_ORIGIN": "https://openpaper-1061746501640.asia-southeast1.run.app",
+    "CANONICAL_HOST": "zetesis.sammatuba.com"
   }
 }

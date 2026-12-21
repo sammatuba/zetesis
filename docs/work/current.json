@@ -1,6 +1,6 @@
 {
   "intent": "docs/work/AUDIT-openpaper-research-workflow.md",
-  "phase": "The fork is renamed to Zetesis and the ties to the original Open Paper are cut; live on openpaper-00058-jac. In progress on 2026-12-21: the move of the public address to zetesis.sammatuba.com, the removal of the billing code, and the deletion of old revisions and images.",
+  "phase": "Zetesis is live at https://zetesis.sammatuba.com on openpaper-00061-van, with the billing code removed. The two papers addresses redirect to it. Open: the owner's signed-in check, and the deletion of old revisions, images and hostnames.",
   "branch": "master",
   "gcp": {
     "project": "openpaper-sammatuba",
@@ -8,7 +8,7 @@
     "region": "asia-southeast1",
     "public_url": "https://openpaper-1061746501640.asia-southeast1.run.app"
   },
-  "next_action": "For the owner after the rename of 2026-12-21 (docs/work/VERIFICATION-cut-upstream-ties.md): refresh the ChatGPT connector, rename the application on Google's consent screen, set CROSSREF_MAILTO, and confirm the three calls listed there. Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
+  "next_action": "For the owner after 2026-12-21: sign in at https://zetesis.sammatuba.com and check the home page, a project, a PDF and Add Papers; add the ChatGPT connector again at https://zetesis.sammatuba.com/api/mcp; rename the application on Google's consent screen; set CROSSREF_MAILTO; say whether the two papers hostnames are removed. Then the deletion of old revisions and images, from the list the owner approves. Open for the application: a command in workspace.py to move a binding to a new address. Earlier items: Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
   "blocked_on": [],
   "updated": "2026-12-21",
   "done": [
@@ -70,8 +70,8 @@
   },
   "pilot_session_authorization": "Operator explicitly approved temporary owner session, at most 30 minutes, token memory-only, delete on finish, in resumed session",
   "rollout": {
-    "worker_url": "https://papers.sammatuba.workers.dev",
-    "worker_version": "984b0013-26c3-458a-a190-563b65b62872",
+    "worker_url": "https://zetesis.sammatuba.com",
+    "worker_version": "663399a8-e478-4674-a2e5-e299f05d3ea8",
     "cloud_build": "01c4c5da-c4d8-4ed9-abb9-9584aa1bd2a4",
     "bootstrap": "complete including hostname CORS and queue",
     "mcp_keys": "initialized in Secret Manager",
@@ -708,9 +708,12 @@
     "docs/work/INTENT-manuscript-peer-review.md",
     "docs/work/VERIFICATION-manuscript-peer-review.md",
     "docs/work/INTENT-cut-upstream-ties.md",
-    "docs/work/VERIFICATION-cut-upstream-ties.md"
+    "docs/work/VERIFICATION-cut-upstream-ties.md",
+    "docs/work/VERIFICATION-address-move.md",
+    "docs/work/INTENT-remove-billing.md",
+    "docs/work/VERIFICATION-remove-billing.md"
   ],
-  "status": "Released on openpaper-00058-jac at 100% traffic (client master-e1edf257, server master-f0f11650). Rollback is openpaper-00054-sos, the last revision the owner checked signed in.",
+  "status": "Released on openpaper-00061-van at 100% traffic (images master-98a6e7c8); jobs on openpaper-jobs-00013-6f8. Rollback is two steps, in docs/work/VERIFICATION-address-move.md.",
   "blockers": [],
   "single_release_line": {
     "intent": "docs/work/INTENT-single-release-line.md",
@@ -759,15 +762,16 @@
     ]
   },
   "address_move": {
-    "intent": "deploy/README.md, section 'The public address: a Cloudflare Worker'",
+    "verification": "docs/work/VERIFICATION-address-move.md",
+    "guide": "deploy/README.md, section 'The public address: a Cloudflare Worker'",
     "date": "2026-12-21",
     "to": "https://zetesis.sammatuba.com",
-    "status": "In progress. PUBLIC_ORIGIN changed in 8c91436b; the bucket CORS rule lists the new origin beside the old ones; not cut over. Waits on the owner for the two Google redirect addresses and the Cloudflare sign-in."
+    "status": "Cut over. Not signed in by anyone yet. The old redirect addresses, bucket origins and hostnames are kept until the owner says."
   },
   "remove_billing": {
     "intent": "docs/work/INTENT-remove-billing.md",
     "verification": "docs/work/VERIFICATION-remove-billing.md",
     "review": ".meos/reviews/20261221T022956Z.md (rework; the six findings applied, not reviewed again)",
-    "status": "On master, verified locally. Not released when written; the release goes out with the address move."
+    "status": "Released with the address move on openpaper-00061-van."
   }
 }
