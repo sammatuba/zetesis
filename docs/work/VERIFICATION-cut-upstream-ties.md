@@ -1,6 +1,8 @@
 # Verification: the fork renamed to Zetesis, ties to the original Open Paper cut
 
-Intent: [INTENT-cut-upstream-ties.md](INTENT-cut-upstream-ties.md). Date: 2026-12-21. Commit `f0f11650` on `master`, pushed.
+Intent: [INTENT-cut-upstream-ties.md](INTENT-cut-upstream-ties.md). Date: 2026-12-21. Commits `f0f11650` and `e1edf257` on `master`, pushed.
+
+**Correction, the same day.** The first release (`f0f11650`) was not clean. The Add Papers sheet still showed the email address of the original project's founder. Every search for leftover references had listed that line, and it was not read, because the output was cut at 170 columns before the match. It was removed in `e1edf257` and released as `openpaper-00058-jac`. The rows below that say "credit lines only" were false for `f0f11650` and hold from `e1edf257`. The search was run again printing only the matches, and the whole built client was searched, not only the sign-in page.
 
 ## What ran before the release
 
@@ -31,6 +33,14 @@ A review before the commit found a fault in the first version of the email chang
 - The service file was not replaced, so the three earlier tags stay. Rollback: `gcloud run services update-traffic openpaper --region asia-southeast1 --to-revisions=openpaper-00054-sos=100`.
 - The `personal` gcloud configuration still has the work account active. Each command passed the personal account through `CLOUDSDK_CORE_ACCOUNT`; the configuration was not changed.
 
+## Second release, for the correction
+
+- Cloud Build `6bb26c87-f68f-47a2-b419-cc445577065e`, tag `master-e1edf257`, 13 minutes, status SUCCESS.
+- Client `sha256:41c77ea036d321e15d88386a678a44c15b600c75f114caf0e777af8f0e14df72`, staged without traffic as `openpaper-00058-jac`, smoke-checked, then moved to 100%. The server container is the one of `openpaper-00056-yey`; the commit changes only a test on the server.
+- Before the build: a local production build of the client, then a search of all of `.next/static` and `.next/server` for `openpaper.ai`, `khoj`, the Plausible and Google tags and the PostHog and Stripe keys. The only match is the credit line on the sign-in page.
+- The bodies of `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource/api/mcp` on the live service hold no name of the original project.
+- Rollback from here: `openpaper-00056-yey` (the same with the leftover address), or `openpaper-00054-sos` (before the rename).
+
 ## Live checks after traffic moved
 
 On `https://papers.sammatuba.workers.dev` and on the `run.app` address:
@@ -44,7 +54,9 @@ On `https://papers.sammatuba.workers.dev` and on the `run.app` address:
 
 ## Not checked
 
-- A signed-in session. No page behind sign-in was opened on the live service.
+- A signed-in session. No page behind sign-in was opened on the live service, and traffic moved before the owner checked one. Earlier releases waited for that check.
+- The browser checks (`test:*:browser`) were not run.
+- No independent review (`./meos review`) ran.
 - A connected assistant. The name the MCP server reports is covered by the protocol test, not by a live ChatGPT or Claude session.
 - An email actually sent. No provider key exists in the deploy.
 - The `/admin` link in the abuse alert. It follows `CLIENT_DOMAIN` now; the page was not opened.

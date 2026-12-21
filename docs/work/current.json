@@ -1,6 +1,6 @@
 {
   "intent": "docs/work/AUDIT-openpaper-research-workflow.md",
-  "phase": "The fork is renamed to Zetesis and the ties to the original Open Paper are cut; live on openpaper-00056-yey.",
+  "phase": "The fork is renamed to Zetesis and the ties to the original Open Paper are cut; live on openpaper-00058-jac. In progress on 2026-12-21: the move of the public address to zetesis.sammatuba.com, the removal of the billing code, and the deletion of old revisions and images.",
   "branch": "master",
   "gcp": {
     "project": "openpaper-sammatuba",
@@ -710,7 +710,7 @@
     "docs/work/INTENT-cut-upstream-ties.md",
     "docs/work/VERIFICATION-cut-upstream-ties.md"
   ],
-  "status": "Released on openpaper-00056-yey at 100% traffic (images master-f0f11650). Rollback is openpaper-00054-sos.",
+  "status": "Released on openpaper-00058-jac at 100% traffic (client master-e1edf257, server master-f0f11650). Rollback is openpaper-00054-sos, the last revision the owner checked signed in.",
   "blockers": [],
   "single_release_line": {
     "intent": "docs/work/INTENT-single-release-line.md",
@@ -746,8 +746,8 @@
     "intent": "docs/work/INTENT-cut-upstream-ties.md",
     "verification": "docs/work/VERIFICATION-cut-upstream-ties.md",
     "date": "2026-12-21",
-    "commit": "f0f11650",
-    "status": "Released and pushed. The visible name is Zetesis. The identifier openpaper stays in saved formats, storage keys, cloud resource names, the repository and the folder.",
+    "commit": "f0f11650, corrected by e1edf257",
+    "status": "Released and pushed. The visible name is Zetesis. The identifier openpaper stays in saved formats, storage keys, cloud resource names, the repository and the folder. The first release left one contact address of the original project in the Add Papers sheet; the second removed it.",
     "owner_steps": [
       "Refresh the ChatGPT connector and rename it there if wanted",
       "Rename the application on Google's sign-in consent screen",
@@ -757,5 +757,15 @@
     "follow_up": [
       "Remove the subscription, billing and referral code"
     ]
+  },
+  "address_move": {
+    "intent": "deploy/README.md, section 'The public address: a Cloudflare Worker'",
+    "date": "2026-12-21",
+    "to": "https://zetesis.sammatuba.com",
+    "status": "In progress. PUBLIC_ORIGIN changed in 8c91436b; the bucket CORS rule lists the new origin beside the old ones; not cut over. Waits on the owner for the two Google redirect addresses and the Cloudflare sign-in."
+  },
+  "remove_billing": {
+    "intent": "docs/work/INTENT-remove-billing.md",
+    "status": "In progress on a branch; not merged, not released."
   }
 }
