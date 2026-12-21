@@ -5,6 +5,12 @@
   "compatibility_date": "2026-10-15",
   "workers_dev": true,
   "preview_urls": false,
+  // Every hostname the Worker answers on. The canonical one is served; with
+  // CANONICAL_HOST set, the others are sent to it.
+  "routes": [
+    { "pattern": "zetesis.sammatuba.com", "custom_domain": true },
+    { "pattern": "papers.sammatuba.com", "custom_domain": true }
+  ],
   "vars": {
     "UPSTREAM_ORIGIN": "https://openpaper-1061746501640.asia-southeast1.run.app"
   }
