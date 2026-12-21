@@ -38,3 +38,23 @@ test("rewrites same-origin redirects, rejects invalid upstream", async () => {
     assert.equal((await worker.fetch(request, { UPSTREAM_ORIGIN: "https://evil.example" })).status, 503);
   } finally { globalThis.fetch = original; }
 });
+test("sends every other hostname to the canonical one, without calling the upstream", async () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return new Response("ok"); };
+  const canonicalEnv = { ...env, CANONICAL_HOST: "app.example.org" };
+  try {
+    const old = await worker.fetch(new Request("https://papers.example.workers.dev/projects/1?tab=read", {
+      method: "POST", headers: { cookie: "session_token=abc" }, body: "body", duplex: "half" }), canonicalEnv);
+    assert.equal(old.status, 308);
+    assert.equal(old.headers.get("location"), "https://app.example.org/projects/1?tab=read");
+    assert.equal(old.headers.get("set-cookie"), null);
+    assert.equal(calls, 0);
+    const slashes = await worker.fetch(new Request("https://papers.example.workers.dev//evil.example/x"), canonicalEnv);
+    assert.equal(slashes.headers.get("location"), "https://app.example.org//evil.example/x");
+    const served = await worker.fetch(new Request("https://app.example.org/login"), canonicalEnv);
+    assert.equal(served.status, 200);
+    assert.equal(calls, 1);
+    assert.equal((await worker.fetch(new Request("https://app.example.org/"), { ...env, CANONICAL_HOST: "evil.example/@x" })).status, 503);
+  } finally { globalThis.fetch = original; }
+});

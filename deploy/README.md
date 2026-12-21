@@ -155,44 +155,42 @@ Rollback: Cloud Run keeps revisions; `gcloud run services update-traffic openpap
 With `TASK_BACKEND` unset everything runs as in `DEVELOPMENT.md`
 (Celery, RabbitMQ, Redis, `scripts/dev`).
 
-## Optional workers.dev front door
+## The public address: a Cloudflare Worker
 
-The connected account uses the `sammatuba` workers.dev subdomain. The planned
-Worker is `papers`, with URL `https://papers.sammatuba.workers.dev`; this name
-is not reserved until deployment. The Worker
-uses a fixed Cloud Run upstream, streams requests and responses, follows no
-redirects, and marks responses `no-store`. It does not make the existing Cloud
-Run service private.
+The one public address is `https://zetesis.sammatuba.com`, a custom domain of
+the Worker in `deploy/cloudflare`. The Worker uses a fixed Cloud Run upstream,
+streams requests and responses, follows no redirects, and marks responses
+`no-store`. A request for any other hostname of the Worker is answered with a
+308 to the canonical one (`CANONICAL_HOST` in `wrangler.jsonc`), path and query
+kept. It does not make the Cloud Run service private.
 
-1. Verify `deploy/cloudflare/wrangler.jsonc` identifies the intended Cloudflare
-   account and Cloud Run upstream.
-2. From `deploy/cloudflare`, install Wrangler v4, authenticate with `npx wrangler login`,
-   run `npx wrangler deploy --dry-run`, then `npx wrangler deploy`. Record the
-   actual URL reported by Cloudflare.
-3. Add `https://papers.sammatuba.workers.dev/api/auth/google/callback`
-   as a Google OAuth redirect URI and authorize the new origin in the OAuth
-   client. Then set `PUBLIC_ORIGIN=https://papers.sammatuba.workers.dev`
-   in `deploy/config.env`.
-4. Run `deploy/deploy.sh bootstrap` to update bucket CORS and queue settings,
-   then `deploy/deploy.sh build`, `deploy/deploy.sh deploy`, and
-   `deploy/deploy.sh schedule`. The build embeds the browser origin. Job
-   callbacks and scheduler calls continue directly to Cloud Run.
-5. Verify login/logout, PDF upload and rendering, streaming chat (including over
-   60 seconds), and idle login on the actual hostname. For Exa, add its key
-   with `deploy/deploy.sh secret-set EXA_API_KEY`, redeploy the web service,
-   then run one bounded search and inspect Exa usage. Without the secret the
-   service starts normally. Exa does not configure Firecrawl.
+The address is fixed in four places, and all four must agree:
 
-Rollback the origin by clearing `PUBLIC_ORIGIN`, rebuilding and redeploying,
-then rerunning bootstrap and schedule; retain the old OAuth redirect until
-rollback is validated.
+1. `deploy/cloudflare/wrangler.jsonc`: the custom domain and `CANONICAL_HOST`.
+   From `deploy/cloudflare`: `npx wrangler login`, `npx wrangler deploy --dry-run`,
+   then `npx wrangler deploy`.
+2. `PUBLIC_ORIGIN` in `deploy/config.env`. The client build embeds it, and the
+   server takes its allowed origin, its cookie origin and its OAuth callback
+   from it. Changing it means `deploy/deploy.sh build` and a new revision.
+3. The Google OAuth web client: the redirect addresses
+   `<origin>/api/auth/google/callback` and `<origin>/api/mcp/auth/callback`.
+4. The CORS rule of the PDF bucket, which lists the exact origin.
+
+To move the address: add the new one in places 1, 3 and 4 beside the old one,
+build and stage with the new `PUBLIC_ORIGIN`, then move traffic and set
+`CANONICAL_HOST` together. Sign-in cookies, unsaved drafts in the browser and
+connected assistants belong to the old address and do not follow. Remove the
+old address from places 3 and 4 only after the new one is verified.
+
+Verify on the actual hostname: sign-in and sign-out, PDF upload and rendering,
+and a streaming chat.
 
 ## Optional authenticated MCP
 
 MCP is disabled by default. Register the exact Google OAuth redirect URI
-`https://papers.sammatuba.workers.dev/api/mcp/auth/callback` in the existing
+`https://zetesis.sammatuba.com/api/mcp/auth/callback` in the existing
 web OAuth client. The MCP endpoint is
-`https://papers.sammatuba.workers.dev/api/mcp`; discovery is at
+`https://zetesis.sammatuba.com/api/mcp`; discovery is at
 `/.well-known/oauth-protected-resource/api/mcp` and
 `/.well-known/oauth-authorization-server`. Cloudflare and Caddy must forward
 those routes plus `/authorize`, `/token`, `/register`, `/consent`, and the

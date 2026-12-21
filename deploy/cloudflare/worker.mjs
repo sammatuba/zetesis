@@ -11,6 +11,16 @@ export default {
       return new Response("Proxy upstream is not configured", { status: 503 });
     }
     const incoming = new URL(request.url);
+    // One address: a request for any other hostname of this Worker is sent to the
+    // canonical one, path and query kept. Unset, every hostname is served.
+    const canonical = env.CANONICAL_HOST;
+    if (canonical) {
+      if (!/^[a-z0-9.-]+$/.test(canonical)) return new Response("Canonical host is not valid", { status: 503 });
+      if (incoming.hostname !== canonical) {
+        return new Response(null, { status: 308, headers: {
+          location: "https://" + canonical + incoming.pathname + incoming.search, "cache-control": "no-store" } });
+      }
+    }
     const target = new URL(upstream);
     target.pathname = incoming.pathname;
     target.search = incoming.search;

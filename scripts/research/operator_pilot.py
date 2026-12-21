@@ -20,7 +20,7 @@ import uuid
 import corpus
 
 OWNER = "jansammat26@gmail.com"
-ORIGIN = "https://papers.sammatuba.workers.dev"
+ORIGIN = "https://zetesis.sammatuba.com"
 AGENT = "operator-corpus-pilot"
 
 
