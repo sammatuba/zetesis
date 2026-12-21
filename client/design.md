@@ -118,7 +118,7 @@ trees; reach for Context only for genuinely cross-cutting state.
 **Size guideline.** A component over ~300 lines is a smell. Split presentational subsections
 into their own components and lift derived/data logic into helpers or a hook. `components/sidebar/`
 is the worked example: a `<300`-line `AppSidebar` orchestrator composes `SidebarNav` and
-`SidebarFooter`, with pure logic (`getSubscriptionWarning`, `buildReferralEntry`) and config
+`SidebarFooter`, with pure logic (`getSubscriptionWarning`) and config
 (`navItems`) pulled into sibling modules.
 
 ---
@@ -378,7 +378,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 ```
 
 It is **not** applied to a whole route-group layout, because both `(main)` and `(paper)`
-mix public and protected routes (`/login`, `/pricing`, `/paper/share/[id]` must stay open).
+mix public and protected routes (`/login`, `/paper/share/[id]` must stay open).
 Instead, protected routes live in a nested **`(protected)` route group** whose layout renders
 `<RequireAuth>`. Route groups don't affect URLs, so `/papers` stays `/papers`:
 

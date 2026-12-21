@@ -80,7 +80,6 @@ const sha=text=>createHash('sha256').update(text).digest('hex');
    else if(p===`/api/projects/tables/jobs/${projectId}`)body={jobs:[]};
    else if(p===`/api/projects/artifacts/${projectId}`)body={artifacts:[]};
    else if(['/api/paper/active','/api/projects'].includes(p)||p===`/api/projects/${projectId}/collaborators`||p===`/api/projects/audio/${projectId}`||p===`/api/projects/audio/jobs/${projectId}`)body=[];
-   else if(p==='/api/referral/balance')body={balance:0};
    else if([`/api/projects/charts/jobs/${projectId}`,`/api/projects/papers/${projectId}/pending-jobs`].includes(p))body={jobs:[]};
    else{unexpected.push(request.method()+' '+p);status=500;body={detail:'Unexpected test request'};}
    return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(body)});

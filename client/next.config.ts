@@ -20,12 +20,13 @@ const nextConfig = {
             }
         ],
     },
-    // Pages of the original project that this fork removed. A saved link, and the
-    // "Upgrade" links of the billing code that remains, land on a page that exists.
+    // Pages of the original project that this fork removed. A saved link lands on
+    // a page that exists.
     async redirects() {
         return [
             { source: '/home', destination: '/login', permanent: false },
             { source: '/pricing', destination: '/', permanent: false },
+            { source: '/subscribed', destination: '/', permanent: false },
             { source: '/about', destination: '/', permanent: false },
             { source: '/blog', destination: '/', permanent: false },
             { source: '/blog/:path*', destination: '/', permanent: false },

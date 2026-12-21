@@ -9,7 +9,6 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
     AlertDialog,
-    AlertDialogAction,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -20,7 +19,6 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useSubscription, getStorageUsagePercentage, isStorageNearLimit, isStorageAtLimit, formatFileSize, getPaperUploadPercentage, isPaperUploadNearLimit, isPaperUploadAtLimit, isProjectAtLimit } from "@/hooks/useSubscription";
 import { Upload, Info, Highlighter, Quote, FolderKanban } from "lucide-react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { LibraryTable } from "@/components/LibraryTable";
 import { CreateProjectDialog } from "@/components/CreateProjectDialog";
@@ -127,9 +125,9 @@ function PapersPageContent() {
     const handleUploadClick = () => {
         if (isUploadBlocked) {
             if (isPaperUploadAtLimit(subscription)) {
-                setUploadLimitMessage("You've reached your paper upload limit. Please upgrade your plan to upload more papers.");
+                setUploadLimitMessage("You've reached your paper upload limit. Delete some papers to upload more.");
             } else if (isStorageAtLimit(subscription)) {
-                setUploadLimitMessage("You've reached your storage limit. Please upgrade your plan or delete some papers to continue.");
+                setUploadLimitMessage("You've reached your storage limit. Delete some papers to continue.");
             }
             setUploadLimitDialogOpen(true);
         } else {
@@ -222,8 +220,8 @@ function PapersPageContent() {
         const atLimit = atStorageLimit || atPaperUploadLimit;
         const title = "Usage summary";
         const description = atLimit
-            ? "You've used your available quota. Upgrade for more space, or free up room by removing papers."
-            : "You're getting close to your plan limits.";
+            ? "You've used your available quota. Free up room by removing papers."
+            : "You're getting close to your limits.";
 
         return (
             <Alert variant={'default'} className="mb-4 border-muted">
@@ -238,9 +236,6 @@ function PapersPageContent() {
                         </div>
                     </div>
                     <div className="flex items-center gap-x-2">
-                        <Button asChild size="sm" variant="outline">
-                            <Link href="/pricing">View plans</Link>
-                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => setShowAlert(false)} className="self-start">
                             Dismiss
                         </Button>
@@ -374,16 +369,13 @@ function PapersPageContent() {
             <AlertDialog open={isProjectLimitDialogOpen} onOpenChange={setProjectLimitDialogOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>You&apos;re on a roll!</AlertDialogTitle>
+                        <AlertDialogTitle>Project limit reached</AlertDialogTitle>
                         <AlertDialogDescription>
-                            You&apos;ve created a lot of great projects. To create more, please upgrade your plan.
+                            You&apos;ve reached your project limit, so no new project can be created.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <Link href="/pricing">
-                            <AlertDialogAction>Upgrade</AlertDialogAction>
-                        </Link>
+                        <AlertDialogCancel>Close</AlertDialogCancel>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
@@ -411,10 +403,7 @@ function PapersPageContent() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <Link href="/pricing">
-                            <AlertDialogAction>Upgrade</AlertDialogAction>
-                        </Link>
+                        <AlertDialogCancel>Close</AlertDialogCancel>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

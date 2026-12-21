@@ -17,7 +17,6 @@ import {
     DialogDescription,
     DialogClose
 } from "@/components/ui/dialog";
-import Link from "next/link";
 import { fetchFromApi } from "@/lib/api";
 import { ProposedDataTableColumn } from "@/lib/schema";
 
@@ -207,9 +206,6 @@ export default function DataTableSchemaModal({
                 {atLimit ? (
                     <div className="mt-4 text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-md">
                         <p className="text-sm text-yellow-800 dark:text-yellow-200">You&apos;ve used all your data tables for this week.</p>
-                        <Link href="/pricing" passHref>
-                            <Button variant="link" className="p-0 h-auto text-sm">Upgrade your plan to create more.</Button>
-                        </Link>
                     </div>
                 ) : (
                     <>

@@ -11,10 +11,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { MessageCircleWarning, File } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import Link from "next/link";
 import EnigmaticLoadingExperience from "@/components/EnigmaticLoadingExperience";
 import { PaperItem, JobStatus, PaperUploadJobStatusResponse } from "@/lib/schema";
 import { toast } from "sonner";
@@ -42,7 +40,7 @@ export default function Home() {
 	const [isLoadingData, setIsLoadingData] = useState(true);
 	const [showErrorAlert, setShowErrorAlert] = useState(false);
 	const [errorAlertMessage, setErrorAlertMessage] = useState(DEFAULT_PAPER_UPLOAD_ERROR_MESSAGE);
-	const [showPricingOnError, setShowPricingOnError] = useState(false);
+	const [errorIsLimit, setErrorIsLimit] = useState(false);
 
 	const { user, loading: authLoading } = useAuth();
 	const { subscription, loading: subscriptionLoading } = useSubscription();
@@ -55,11 +53,11 @@ export default function Home() {
 	// Handler to show error when upload is blocked
 	const handleUploadBlocked = () => {
 		if (isPaperUploadAtLimit(subscription)) {
-			setErrorAlertMessage("You've reached your paper upload limit. Please upgrade your plan to upload more papers.");
+			setErrorAlertMessage("You've reached your paper upload limit. Delete some papers to upload more.");
 		} else if (isStorageAtLimit(subscription)) {
-			setErrorAlertMessage("You've reached your storage limit. Please upgrade your plan or delete some papers to continue.");
+			setErrorAlertMessage("You've reached your storage limit. Delete some papers to continue.");
 		}
-		setShowPricingOnError(true);
+		setErrorIsLimit(true);
 		setShowErrorAlert(true);
 	};
 
@@ -126,38 +124,22 @@ export default function Home() {
 
 			if (isStorageAtLimit(subscription)) {
 				toast.error("Storage limit reached", {
-					description: "You've used your available storage. Upgrade for more space, or free up room by removing papers.",
-					action: {
-						label: "Upgrade",
-						onClick: () => window.location.href = "/pricing"
-					},
+					description: "You've used your available storage. Free up room by removing papers.",
 				});
 				toastShown = true;
 			} else if (isPaperUploadAtLimit(subscription)) {
 				toast.error("Upload limit reached", {
-					description: "You've used your available paper uploads. Upgrade for more, or remove existing papers.",
-					action: {
-						label: "Upgrade",
-						onClick: () => window.location.href = "/pricing"
-					},
+					description: "You've used your available paper uploads. Remove existing papers to upload more.",
 				});
 				toastShown = true;
 			} else if (isStorageNearLimit(subscription)) {
 				toast.warning("Storage nearly full", {
 					description: "You're getting close to your storage limit.",
-					action: {
-						label: "Upgrade",
-						onClick: () => window.location.href = "/pricing"
-					},
 				});
 				toastShown = true;
 			} else if (isPaperUploadNearLimit(subscription)) {
 				toast.warning("Upload limit approaching", {
 					description: "You're getting close to your paper upload limit.",
-					action: {
-						label: "Upgrade",
-						onClick: () => window.location.href = "/pricing"
-					},
 				});
 				toastShown = true;
 			}
@@ -316,14 +298,14 @@ export default function Home() {
 		// Check subscription limits before attempting upload
 		if (isPaperUploadAtLimit(subscription)) {
 			setShowErrorAlert(true);
-			setErrorAlertMessage("You've reached your paper upload limit. Please upgrade your plan to upload more papers.");
-			setShowPricingOnError(true);
+			setErrorAlertMessage("You've reached your paper upload limit. Delete some papers to upload more.");
+			setErrorIsLimit(true);
 			return;
 		}
 		if (isStorageAtLimit(subscription)) {
 			setShowErrorAlert(true);
-			setErrorAlertMessage("You've reached your storage limit. Please upgrade your plan or delete some papers to continue.");
-			setShowPricingOnError(true);
+			setErrorAlertMessage("You've reached your storage limit. Delete some papers to continue.");
+			setErrorIsLimit(true);
 			return;
 		}
 
@@ -343,18 +325,18 @@ export default function Home() {
 			setShowErrorAlert(true);
 			if (error instanceof Error) {
 				setErrorAlertMessage(error.message);
-				// Show upgrade option for limit-related errors
-				if (error.message.toLowerCase().includes('limit') || error.message.toLowerCase().includes('upgrade')) {
-					setShowPricingOnError(true);
+				// Title the dialog as a reached limit for limit-related errors
+				if (error.message.toLowerCase().includes('limit')) {
+					setErrorIsLimit(true);
 				} else {
-					setShowPricingOnError(false);
+					setErrorIsLimit(false);
 				}
 			} else if (typeof error === 'object' && error !== null) {
 				setErrorAlertMessage(JSON.stringify(error));
-				setShowPricingOnError(false);
+				setErrorIsLimit(false);
 			} else {
 				setErrorAlertMessage(String(error));
-				setShowPricingOnError(false);
+				setErrorIsLimit(false);
 			}
 			setIsUploading(false);
 		}
@@ -365,14 +347,14 @@ export default function Home() {
 		// Check subscription limits before attempting upload
 		if (isPaperUploadAtLimit(subscription)) {
 			setShowErrorAlert(true);
-			setErrorAlertMessage("You've reached your paper upload limit. Please upgrade your plan to upload more papers.");
-			setShowPricingOnError(true);
+			setErrorAlertMessage("You've reached your paper upload limit. Delete some papers to upload more.");
+			setErrorIsLimit(true);
 			return;
 		}
 		if (isStorageAtLimit(subscription)) {
 			setShowErrorAlert(true);
-			setErrorAlertMessage("You've reached your storage limit. Please upgrade your plan or delete some papers to continue.");
-			setShowPricingOnError(true);
+			setErrorAlertMessage("You've reached your storage limit. Delete some papers to continue.");
+			setErrorIsLimit(true);
 			return;
 		}
 
@@ -388,18 +370,18 @@ export default function Home() {
 			setShowErrorAlert(true);
 			if (error instanceof Error) {
 				setErrorAlertMessage(error.message);
-				// Show upgrade option for limit-related errors
-				if (error.message.toLowerCase().includes('limit') || error.message.toLowerCase().includes('upgrade')) {
-					setShowPricingOnError(true);
+				// Title the dialog as a reached limit for limit-related errors
+				if (error.message.toLowerCase().includes('limit')) {
+					setErrorIsLimit(true);
 				} else {
-					setShowPricingOnError(false);
+					setErrorIsLimit(false);
 				}
 			} else if (typeof error === 'object' && error !== null) {
 				setErrorAlertMessage(JSON.stringify(error));
-				setShowPricingOnError(false);
+				setErrorIsLimit(false);
 			} else {
 				setErrorAlertMessage(String(error));
-				setShowPricingOnError(false);
+				setErrorIsLimit(false);
 			}
 			setIsUploading(false);
 		}
@@ -502,18 +484,11 @@ export default function Home() {
 			{showErrorAlert && (
 				<Dialog open={showErrorAlert} onOpenChange={setShowErrorAlert}>
 					<DialogContent>
-						<DialogTitle>{showPricingOnError ? "Upload Limit Reached" : "Upload Failed"}</DialogTitle>
+						<DialogTitle>{errorIsLimit ? "Upload Limit Reached" : "Upload Failed"}</DialogTitle>
 						<DialogDescription className="space-y-4 inline-flex items-center">
 							<MessageCircleWarning className="h-6 w-6 text-slate-500 mr-2 flex-shrink-0" />
 							{errorAlertMessage ?? DEFAULT_PAPER_UPLOAD_ERROR_MESSAGE}
 						</DialogDescription>
-						<div className="flex justify-end mt-4">
-							{showPricingOnError && (
-								<Button variant="default" asChild className="mr-2 bg-blue-500 hover:bg-blue-200 dark:bg-blue-600 dark:hover:bg-blue-700 text-white">
-									<Link href="/pricing">Upgrade</Link>
-								</Button>
-							)}
-						</div>
 					</DialogContent>
 				</Dialog>
 			)}

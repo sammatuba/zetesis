@@ -1,8 +1,6 @@
 "use client"
 
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { SubscriptionData } from "@/lib/schema";
 import {
@@ -128,14 +126,6 @@ export const UsageLimitCard = ({
                     total={subscription.limits.projects}
                     percentage={getProjectUsagePercentage(subscription)}
                 />
-            </div>
-
-            <div className="pt-2 border-t">
-                <Link href="/pricing" className="w-full">
-                    <Button size="sm" className="w-full">
-                        {subscription.plan === 'researcher' ? 'Manage' : 'Upgrade'}
-                    </Button>
-                </Link>
             </div>
         </div>
     );

@@ -3,55 +3,21 @@
 import { Info, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { OPOnboarding } from "@/components/OPOnboarding";
-import { fetchFromApi } from "@/lib/api";
-
-const REFERRAL_STORAGE_KEY = "op_ref";
-const REFERRAL_MANUAL_FLAG_KEY = "op_ref_via_manual";
-
-async function attemptReferralAttribution(via_link: boolean) {
-	if (typeof window === "undefined") return;
-	const code = localStorage.getItem(REFERRAL_STORAGE_KEY);
-	if (!code) return;
-	try {
-		await fetchFromApi("/api/referral/attribute", {
-			method: "POST",
-			body: JSON.stringify({ code, via_link }),
-		});
-	} catch (err) {
-		// Server returns success:false for invalid codes / late attempts; we
-		// don't surface this to the user. Network errors are silent too —
-		// the worst case is a missed attribution, not a broken flow.
-		console.debug("Referral attribution skipped:", err);
-	} finally {
-		localStorage.removeItem(REFERRAL_STORAGE_KEY);
-		localStorage.removeItem(REFERRAL_MANUAL_FLAG_KEY);
-	}
-}
 
 function CallbackContent() {
 
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const [error, setError] = useState<string | null>(null);
-	const [showWelcome, setShowWelcome] = useState(false);
 
 	useEffect(() => {
 		// Process the OAuth callback
 		const params = new URLSearchParams(window.location.search);
 		const success = params.get('success') === 'true';
-		const welcome = params.get('welcome') === 'true';
-		setShowWelcome(welcome);
 
-		if (welcome) {
-			// Brand-new account — attempt referral attribution. The "via_link"
-			// distinction is informational; manual code entry also lands here
-			// via the same localStorage pipeline.
-			const viaLink = localStorage.getItem(REFERRAL_MANUAL_FLAG_KEY) !== "true";
-			void attemptReferralAttribution(viaLink);
-			return
-		}
-		else if (success) {
+		// A new account arrives with welcome=true as well as success=true and
+		// continues like any other sign-in.
+		if (success) {
 			const returnTo = localStorage.getItem('returnTo') || '/';
 			localStorage.removeItem('returnTo');
 			router.push(returnTo);
@@ -73,21 +39,6 @@ function CallbackContent() {
 					<h2 className="text-xl font-medium">Authentication Failed</h2>
 					<p className="text-muted-foreground">{error}</p>
 					<p className="mt-4 text-sm text-muted-foreground">Redirecting to login page...</p>
-				</div>
-			</div>
-		);
-	}
-
-	if (showWelcome) {
-		return (
-			<div className="flex flex-col items-center justify-start min-h-[calc(100vh-64px)] p-4 md:pt-16">
-				<div className="container mx-auto flex flex-col items-center justify-start">
-					<div className="w-full md:max-w-1/2">
-						<h2 className="text-2xl font-bold text-center mb-4">Welcome to Zetesis</h2>
-						<p className="text-muted-foreground mb-8 text-left">We want to make it 10x easier for you to read over large sets of documents, without sacrificing quality.</p>
-						<p className="text-muted-foreground mb-8 text-left">A couple of questions below will help us craft a better experience for you.</p>
-						<OPOnboarding />
-					</div>
 				</div>
 			</div>
 		);

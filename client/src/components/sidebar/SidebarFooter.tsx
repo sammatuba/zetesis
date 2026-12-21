@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link";
 import { AlertTriangle, ChevronsUpDown, User as UserIcon, X } from "lucide-react";
 import {
     SidebarFooter,
@@ -24,7 +23,6 @@ import { User } from "@/lib/auth";
 import { SubscriptionData } from "@/lib/schema";
 import { UserAvatar, UserMenuContent } from "./UserMenuContent";
 import { UsageLimitCard } from "./UsageLimitCard";
-import { ReferralEntry } from "./referralEntry";
 import { SubscriptionWarning } from "./subscriptionWarning";
 
 interface AppSidebarFooterProps {
@@ -38,7 +36,6 @@ interface AppSidebarFooterProps {
     darkMode: boolean;
     onToggleDarkMode: () => void;
     onLogout: () => void;
-    referralEntry: ReferralEntry | null;
 }
 
 export function AppSidebarFooter({
@@ -51,7 +48,6 @@ export function AppSidebarFooter({
     darkMode,
     onToggleDarkMode,
     onLogout,
-    referralEntry,
 }: AppSidebarFooterProps) {
     return (
         <SidebarFooter>
@@ -69,11 +65,6 @@ export function AppSidebarFooter({
                                     <AlertDescription className="text-xs">
                                         {warning.description}
                                     </AlertDescription>
-                                    <Link href="/pricing" className="inline-block mt-2">
-                                        <Button size="sm" variant="outline" className="h-6 text-xs px-2">
-                                            Upgrade Plan
-                                        </Button>
-                                    </Link>
                                 </div>
                             </div>
                             <Button
@@ -123,7 +114,7 @@ export function AppSidebarFooter({
                                 </SidebarMenuButton>
                             </SheetTrigger>
                             <SheetContent side="bottom">
-                                <UserMenuContent user={user} handleLogout={onLogout} toggleDarkMode={onToggleDarkMode} darkMode={darkMode} referralEntry={referralEntry} />
+                                <UserMenuContent user={user} handleLogout={onLogout} toggleDarkMode={onToggleDarkMode} darkMode={darkMode} />
                             </SheetContent>
                         </Sheet>
                     ) : (
@@ -138,7 +129,7 @@ export function AppSidebarFooter({
                                 </SidebarMenuButton>
                             </PopoverTrigger>
                             <PopoverContent className="w-60 p-1" align="start">
-                                <UserMenuContent user={user} handleLogout={onLogout} toggleDarkMode={onToggleDarkMode} darkMode={darkMode} referralEntry={referralEntry} />
+                                <UserMenuContent user={user} handleLogout={onLogout} toggleDarkMode={onToggleDarkMode} darkMode={darkMode} />
                             </PopoverContent>
                         </Popover>
                     )}

@@ -34,7 +34,7 @@ export function getSubscriptionWarning(
             type: "error",
             key: "storage-limit",
             title: "Storage limit reached",
-            description: "Upgrade your plan or delete papers to continue.",
+            description: "Delete papers to continue.",
         };
     }
 
@@ -43,7 +43,7 @@ export function getSubscriptionWarning(
             type: "error",
             key: "upload-limit",
             title: "Upload limit reached",
-            description: "Upgrade your plan to upload more.",
+            description: "Delete papers to upload more.",
         };
     }
 
@@ -53,7 +53,7 @@ export function getSubscriptionWarning(
             type: "warning",
             key: "storage-near-limit",
             title: "Storage nearly full",
-            description: "Consider upgrading your plan.",
+            description: "Uploads stop when storage is full.",
         };
     }
 
@@ -62,7 +62,7 @@ export function getSubscriptionWarning(
             type: "warning",
             key: "upload-near-limit",
             title: "Upload limit approaching",
-            description: "Consider upgrading your plan.",
+            description: "Uploads stop at the limit.",
         };
     }
 
@@ -71,7 +71,7 @@ export function getSubscriptionWarning(
             type: "error",
             key: "chat-credit-limit",
             title: "Chat credits exhausted",
-            description: "Upgrade your plan to continue using chat features.",
+            description: "Chat is available again when the weekly credits reset.",
         };
     }
 
@@ -80,7 +80,7 @@ export function getSubscriptionWarning(
             type: "warning",
             key: "chat-credit-near-limit",
             title: "Chat credits nearly exhausted",
-            description: "Consider upgrading your plan to avoid interruptions.",
+            description: "Chat stops when the weekly credits run out.",
         };
     }
 

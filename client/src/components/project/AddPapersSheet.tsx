@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
     AlertCircle,
     ArrowLeft,
@@ -97,7 +96,7 @@ export function AddPapersSheet() {
             return;
         }
         if (isPaperUploadAtLimit(subscription)) {
-            setUploadError("You have reached your paper upload limit. Please upgrade your plan to upload more papers.");
+            setUploadError("You have reached your paper upload limit. Delete some papers to upload more.");
             return;
         }
         if (remainingPaperSlots !== null && files.length > remainingPaperSlots) {
@@ -134,7 +133,7 @@ export function AddPapersSheet() {
             return;
         }
         if (isPaperUploadAtLimit(subscription)) {
-            setUploadError("You have reached your paper upload limit. Please upgrade your plan to upload more papers.");
+            setUploadError("You have reached your paper upload limit. Delete some papers to upload more.");
             setIsUrlDialogOpen(false);
             return;
         }
@@ -262,11 +261,7 @@ export function AddPapersSheet() {
                                         <AlertCircle className="h-4 w-4" />
                                         <AlertTitle>Upload Limit Reached</AlertTitle>
                                         <AlertDescription>
-                                            You have reached your paper upload limit. Please{" "}
-                                            <Link href="/pricing" className="font-bold underline">
-                                                upgrade your plan
-                                            </Link>{" "}
-                                            to upload more papers.
+                                            You have reached your paper upload limit. Delete some papers to upload more.
                                         </AlertDescription>
                                     </Alert>
                                 )}

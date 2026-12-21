@@ -177,12 +177,7 @@ function ProjectConversationPageContent() {
     useEffect(() => {
         const CHAT_CREDIT_TOAST_KEY = "chat_credit_limit_toast_shown";
         if (chatCreditLimitReached && !sessionStorage.getItem(CHAT_CREDIT_TOAST_KEY)) {
-            toast.error("Nice! You've used your chat credits for the week. Upgrade your plan to continue chatting.", {
-                action: {
-                    label: "Upgrade",
-                    onClick: () => window.location.href = "/pricing",
-                },
-            });
+            toast.error("You've used your chat credits for the week. Chat is available again when the weekly credits reset.");
             sessionStorage.setItem(CHAT_CREDIT_TOAST_KEY, "true");
         }
     }, [chatCreditLimitReached]);

@@ -64,20 +64,12 @@ function DiscoverPageContent() {
             if (atSearchLimit) {
                 toast.error("Search limit reached", {
                     description: "You've used all your weekly discover searches. Limits reset every Monday.",
-                    action: {
-                        label: "Upgrade",
-                        onClick: () => window.location.href = "/pricing"
-                    },
                 })
                 toastShown = true
             } else if (nearSearchLimit) {
                 const remaining = subscription.usage.discover_searches_remaining
                 toast.warning("Search limit approaching", {
                     description: `You have ${remaining} search${remaining === 1 ? "" : "es"} remaining this week.`,
-                    action: {
-                        label: "Upgrade",
-                        onClick: () => window.location.href = "/pricing"
-                    },
                 })
                 toastShown = true
             }
@@ -177,10 +169,6 @@ function DiscoverPageContent() {
         if (atSearchLimit) {
             toast.error("Search limit reached", {
                 description: "You've used all your weekly discover searches. Limits reset every Monday.",
-                action: {
-                    label: "Upgrade",
-                    onClick: () => window.location.href = "/pricing"
-                },
             })
             return
         }

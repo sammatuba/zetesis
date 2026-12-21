@@ -418,13 +418,13 @@ export function ZoteroIntegrationCard() {
 					Import journal articles, conference papers, and preprints from Zotero.{" "}
 					{hasAutoSync
 						? "New PDF annotations and new papers are synced automatically every 24 hours."
-						: <>Annotation sync is manual on the Basic plan. <a href="/pricing" className="underline underline-offset-2 hover:text-foreground transition-colors">Upgrade to Researcher</a> for automatic 24-hour sync.</>
+						: "Annotation sync is manual on this instance."
 					}
 				</p>
 					{paperUploadsRemaining !== null && paperUploadsTotal !== null && paperUploadsUsed !== null && (
 						<p className="text-xs text-muted-foreground">
 							{atPaperLimit
-								? `Paper limit reached (${paperUploadsUsed}/${paperUploadsTotal}). Delete papers or upgrade to import more.`
+								? `Paper limit reached (${paperUploadsUsed}/${paperUploadsTotal}). Delete papers to import more.`
 								: `You can import up to ${paperUploadsRemaining} more paper${paperUploadsRemaining === 1 ? "" : "s"} (${paperUploadsUsed}/${paperUploadsTotal} used).`}
 						</p>
 					)}

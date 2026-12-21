@@ -42,7 +42,7 @@ Python 3.12+ with [uv](https://docs.astral.sh/uv/), Node.js + Yarn, PostgreSQL, 
 | `CLIENT_DOMAIN`, `API_DOMAIN`                                                            | server (`http://localhost:3000`, `http://localhost:8000`) |
 | `NEXT_PUBLIC_API_URL`                                                                    | client                                                    |
 
-Optional (Zotero, Stripe, Discover, audio, email, PostHog, admin, etc.) are documented in `server/.env.example`.
+Optional (Zotero, Discover, audio, email, PostHog, admin, etc.) are documented in `server/.env.example`.
 
 **Jobs tip:** set `ZOTERO_SYNC_INTERVAL_SECONDS=60` in `jobs/.env` when testing Celery Beat locally.
 
@@ -232,7 +232,7 @@ the values that must differ inside the container network are overridden
 `LANGFUSE_TRACING_ENVIRONMENT=local-docker` so traces stay separable).
 
 So the isolation is on **process, port, and database** — not on third-party
-state. S3 uploads, LLM calls, and Stripe still hit the same buckets and accounts
+state. S3 uploads and LLM calls still hit the same buckets and accounts
 your normal dev setup does.
 
 Browser OAuth doesn't work on the offset ports, since the redirect URIs

@@ -19,7 +19,6 @@ import { Button } from './ui/button';
 import { CreateProjectDialog } from '@/components/CreateProjectDialog';
 import {
     AlertDialog,
-    AlertDialogAction,
     AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
@@ -138,16 +137,13 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                     <AlertDialog open={isProjectLimitDialogOpen} onOpenChange={setProjectLimitDialogOpen}>
                         <AlertDialogContent>
                             <AlertDialogHeader>
-                                <AlertDialogTitle>You&apos;re on a roll!</AlertDialogTitle>
+                                <AlertDialogTitle>Project limit reached</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    You&apos;ve created a lot of great projects. To create more, please upgrade your plan.
+                                    You&apos;ve reached your project limit, so no new project can be created.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <Link href="/pricing">
-                                    <AlertDialogAction>Upgrade</AlertDialogAction>
-                                </Link>
+                                <AlertDialogCancel>Close</AlertDialogCancel>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>

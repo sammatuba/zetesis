@@ -308,14 +308,15 @@ export default function DiscoverInput({
                         </Popover>
                     </div>
 
-                    {/* Search button or Upgrade button when at limit */}
+                    {/* Search button, or a disabled one naming the limit when it is reached */}
                     {atSearchLimit ? (
                         <Button
-                            asChild
+                            disabled
                             size="sm"
                             className="gap-2"
+                            title="You've used all your weekly discover searches. Limits reset every Monday."
                         >
-                            <a href="/pricing">Upgrade</a>
+                            Search limit reached
                         </Button>
                     ) : (
                         <Button

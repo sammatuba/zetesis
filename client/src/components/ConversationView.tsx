@@ -31,7 +31,6 @@ import ReferencePaperCards from "@/components/ReferencePaperCards";
 import { ChatArtifactCards, chartViewerHrefs } from "@/components/ChatArtifactCards";
 import { ChatChartJobs } from "@/components/ChatChartJobs";
 import { MessageTraceViewer } from "@/components/MessageTraceViewer";
-import Link from "next/link";
 import { TopicBubbles } from "@/components/TopicBubbles";
 import { AnimatedGradientText } from "@/components/magicui/animated-gradient-text";
 import { ChatHistorySkeleton } from "@/components/ChatHistorySkeleton";
@@ -602,10 +601,7 @@ export const ConversationView = ({
 						/>
 						{chatCreditLimitReached && (
 							<div className="text-center text-sm text-secondary-foreground mt-2">
-								Nice! You have used your chat credits for the week.{" "}
-								<Link href="/pricing" className="text-blue-500 hover:underline">
-									Upgrade your plan to use more.
-								</Link>
+								You have used your chat credits for the week. Chat is available again when the weekly credits reset.
 							</div>
 						)}
 					</form>

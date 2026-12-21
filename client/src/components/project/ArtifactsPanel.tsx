@@ -329,7 +329,7 @@ export function ArtifactsPanel() {
 
     const handleCreateAudioOverview = async () => {
         if (atAudioLimit) {
-            toast.error("You have reached your audio overview limit. Please upgrade to create more.");
+            toast.error("You have reached your audio overview limit for the week.");
             setCreateAudioDialogOpen(false);
             return;
         }
@@ -368,19 +368,9 @@ export function ArtifactsPanel() {
                 const newNearLimit = isAudioOverviewNearLimit(tempUpdatedSubscription);
 
                 if (newAtLimit) {
-                    toast.warning("You've used all of your audio overviews for the week.", {
-                        action: {
-                            label: "Upgrade",
-                            onClick: () => router.push('/pricing'),
-                        }
-                    });
+                    toast.warning("You've used all of your audio overviews for the week.");
                 } else if (newNearLimit) {
-                    toast.info(`You have ${newUsage.audio_overviews_remaining} audio overviews remaining this week.`, {
-                        action: {
-                            label: "Upgrade",
-                            onClick: () => router.push('/pricing'),
-                        }
-                    });
+                    toast.info(`You have ${newUsage.audio_overviews_remaining} audio overviews remaining this week.`);
                 }
             }
 
@@ -452,19 +442,9 @@ export function ArtifactsPanel() {
                 const newNearLimit = isDataTableNearLimit(tempUpdatedSubscription);
 
                 if (newAtLimit) {
-                    toast.warning("You've used all of your data tables for the week.", {
-                        action: {
-                            label: "Upgrade",
-                            onClick: () => router.push('/pricing'),
-                        }
-                    });
+                    toast.warning("You've used all of your data tables for the week.");
                 } else if (newNearLimit) {
-                    toast.info(`You have ${newUsage.data_tables_remaining} data tables remaining this week.`, {
-                        action: {
-                            label: "Upgrade",
-                            onClick: () => router.push('/pricing'),
-                        }
-                    });
+                    toast.info(`You have ${newUsage.data_tables_remaining} data tables remaining this week.`);
                 }
             }
         } catch (err) {
@@ -641,9 +621,6 @@ export function ArtifactsPanel() {
                     {atAudioLimit ? (
                         <div className="mt-4 text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800/30 rounded-md">
                             <p className="text-sm text-yellow-800 dark:text-yellow-200">You&apos;ve used all your audio overviews for this week.</p>
-                            <Link href="/pricing" passHref>
-                                <Button variant="link" className="p-0 h-auto text-sm">Upgrade your plan to create more.</Button>
-                            </Link>
                         </div>
                     ) : (
                         <div className="space-y-4 mt-4">

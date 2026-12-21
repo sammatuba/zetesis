@@ -46,7 +46,6 @@ import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css' // `rehype-katex` does not import the CSS for you
 import CustomCitationLink from '@/components/utils/CustomCitationLink';
-import Link from 'next/link';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import React, { useState, useRef, useEffect, useMemo, useCallback, FormEvent } from 'react';
 import { toast } from "sonner";
@@ -443,14 +442,8 @@ export function SidePanelContent({
 
         const CHAT_CREDIT_TOAST_KEY = "chat_credit_limit_toast_shown";
         if (isChatCreditAtLimit(subscription) && !sessionStorage.getItem(CHAT_CREDIT_TOAST_KEY)) {
-            toast.error("Nice! You've used your chat credits for the week. Upgrade your plan to continue chatting.", {
+            toast.error("You've used your chat credits for the week. Chat is available again when the weekly credits reset.", {
                 duration: 5000,
-                action: {
-                    label: 'Upgrade',
-                    onClick: () => {
-                        window.location.href = '/pricing';
-                    }
-                }
             });
             sessionStorage.setItem(CHAT_CREDIT_TOAST_KEY, "true");
         }
@@ -1271,9 +1264,7 @@ export function SidePanelContent({
                                                                             {Object.entries(availableModels).map(([modelKey, modelName]) => (
                                                                                 <DropdownMenuItem
                                                                                     key={modelKey}
-                                                                                    onClick={() => {
-                                                                                        window.location.href = '/pricing';
-                                                                                    }}
+                                                                                    disabled
                                                                                     className="flex items-center justify-between text-muted-foreground"
                                                                                 >
                                                                                     <span>{modelName}</span>
@@ -1281,12 +1272,10 @@ export function SidePanelContent({
                                                                                 </DropdownMenuItem>
                                                                             ))}
                                                                             <DropdownMenuItem
-                                                                                onClick={() => {
-                                                                                    window.location.href = '/pricing';
-                                                                                }}
-                                                                                className="flex items-center justify-center mt-1 bg-blue-500 text-white focus:bg-blue-400 focus:text-white font-medium"
+                                                                                disabled
+                                                                                className="flex items-center justify-center mt-1 text-xs"
                                                                             >
-                                                                                Upgrade to select models
+                                                                                Model choice is off on this instance
                                                                             </DropdownMenuItem>
                                                                         </>
                                                                     ) : (
@@ -1361,12 +1350,6 @@ export function SidePanelContent({
                                                             <p className="text-sm">Resets on {nextMonday.toLocaleDateString()}</p>
                                                         </HoverCardContent>
                                                     </HoverCard>
-                                                    <Link
-                                                        href="/pricing"
-                                                        className="text-blue-500 hover:text-blue-700 ml-1"
-                                                    >
-                                                        Upgrade
-                                                    </Link>
                                                 </div>
                                             </div>
                                         )}

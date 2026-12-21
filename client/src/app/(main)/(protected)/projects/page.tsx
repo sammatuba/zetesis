@@ -89,20 +89,12 @@ function ProjectsPage() {
 
 			if (atProjectLimit) {
 				toast.error("Project limit reached", {
-					description: "You've used your available project slots. Upgrade for more, or archive existing projects.",
-					action: {
-						label: "Upgrade",
-						onClick: () => router.push("/pricing"),
-					},
+					description: "You've used your available project slots. Remove a project to create another.",
 				});
 				toastShown = true;
 			} else if (nearProjectLimit) {
 				toast.warning("Approaching project limit", {
 					description: "You're getting close to your project limit.",
-					action: {
-						label: "Upgrade",
-						onClick: () => router.push("/pricing"),
-					},
 				});
 				toastShown = true;
 			}
@@ -181,15 +173,12 @@ function ProjectsPage() {
 								<AlertTitle className="text-foreground">Usage summary</AlertTitle>
 								<AlertDescription className="text-muted-foreground">
 									{atProjectLimit
-										? `You've used your available project slots. Upgrade for more, or archive existing projects.`
+										? `You've used your available project slots. Remove a project to create another.`
 										: `You're getting close to your project limit.`}
 								</AlertDescription>
 							</div>
 						</div>
 						<div className="flex items-center gap-x-2">
-							<Button asChild size="sm" variant="outline">
-								<Link href="/pricing">View plans</Link>
-							</Button>
 							<Button variant="ghost" size="sm" onClick={() => setShowUsageAlert(false)} className="self-start">
 								Dismiss
 							</Button>
@@ -315,7 +304,7 @@ function ProjectsPage() {
 							<div className="flex cursor-not-allowed items-center gap-3 px-3 py-2.5 text-muted-foreground/60">
 								<Plus className="h-4 w-4" aria-hidden />
 								<span className="text-sm font-medium">New Project</span>
-								<span className="text-xs">Upgrade to create more</span>
+								<span className="text-xs">Project limit reached</span>
 							</div>
 						) : (
 							<Link

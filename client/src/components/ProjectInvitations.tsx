@@ -58,7 +58,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 
 	const handleAccept = async (invitationId: string) => {
 		if (atProjectLimit) {
-			toast.error("You&apos;ve reached your project limit. Upgrade your plan to accept more project invitations.");
+			toast.error("You've reached your project limit, so no more project invitations can be accepted.");
 			return;
 		}
 
@@ -132,7 +132,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 				variant="outline"
 				className="relative"
 				onClick={() => setOpen(true)}
-				title={atProjectLimit ? "You have reached your project limit. Upgrade your plan to accept more project invitations." : undefined}
+				title={atProjectLimit ? "You have reached your project limit, so no more project invitations can be accepted." : undefined}
 			>
 				<Mail className="mr-2 h-4 w-4" />
 				{pendingCount > 0 && (
@@ -150,7 +150,7 @@ export function ProjectInvitations({ onInvitationAccepted, defaultOpen = false }
 						<DialogTitle>Project Invitations</DialogTitle>
 						<DialogDescription>
 							{atProjectLimit
-								? <>You&apos;ve reached your project limit. <Link href="/pricing" className="text-blue-600 hover:text-blue-700 underline">Upgrade your plan</Link> to accept more project invitations.</>
+								? "You've reached your project limit, so no more project invitations can be accepted."
 								: pendingCount > 0
 									? `You have ${pendingCount} pending invitation${pendingCount === 1 ? '' : 's'}`
 									: "You have no pending invitations"}

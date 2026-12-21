@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { JobStatus as JobStatusValue } from '@/lib/schema';
 import { useSubscription, isAudioOverviewAtLimit, nextMonday } from '@/hooks/useSubscription';
-import Link from 'next/link';
 import { EnhancedAudioPlayer } from './EnhancedAudioPlayer';
 import { AudioOverview } from '@/lib/schema';
 
@@ -219,7 +218,7 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
     const createAudioOverview = async (additionalInstructions: string, voice: VoiceOption, length: LengthOption) => {
         // Check if user has remaining audio overview credits
         if (isAudioOverviewAtLimit(subscription)) {
-            setError('You have reached your monthly audio overview limit. Please upgrade your plan or wait until next Monday for credits to reset.');
+            setError('You have reached your audio overview limit. Credits reset next Monday.');
             return;
         }
 
@@ -566,12 +565,6 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                     <span className="font-semibold">Audio Overview Limit Reached</span>
                                 </div>
                                 <p className="mt-1">You&apos;ve used all your monthly audio overviews. Credits reset every Monday at 12 AM UTC.</p>
-                                <Link
-                                    href="/pricing"
-                                    className="text-blue-500 hover:text-blue-700 font-medium"
-                                >
-                                    Upgrade for more audio overviews →
-                                </Link>
                             </div>
                         )}
                     </div>
@@ -628,12 +621,6 @@ export function AudioOverviewPanel({ paper_id, paper_title, setExplicitSearchTer
                                         <p className="text-sm">Resets on {nextMonday.toLocaleDateString()}</p>
                                     </HoverCardContent>
                                 </HoverCard>
-                                <Link
-                                    href="/pricing"
-                                    className="text-blue-500 hover:text-blue-700 ml-1"
-                                >
-                                    Upgrade
-                                </Link>
                             </div>
                         </div>
                     )}
