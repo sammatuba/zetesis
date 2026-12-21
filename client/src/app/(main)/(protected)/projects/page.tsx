@@ -88,7 +88,7 @@ function ProjectsPage() {
 
 			if (atProjectLimit) {
 				toast.error("Project limit reached", {
-					description: "You've used your available project slots. Remove a project to create another.",
+					description: `You've used your ${subscription.limits.projects} project slots. Remove a project to create another.`,
 				});
 				toastShown = true;
 			} else if (nearProjectLimit) {

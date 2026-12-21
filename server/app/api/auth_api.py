@@ -183,11 +183,11 @@ def _login_error_redirect(reason: str) -> RedirectResponse:
     )
 
 
-def _signed_in_redirect(session: DBSession, welcome: bool) -> RedirectResponse:
+def _signed_in_redirect(session: DBSession) -> RedirectResponse:
     """The post-sign-in redirect, with the session cookie attached."""
+    # No welcome flag for a new account: a client built before the survey was
+    # removed would open it, and its endpoint is gone.
     redirect_url = f"{client_domain}/auth/callback?success=true"
-    if welcome:
-        redirect_url += "&welcome=true"
 
     response = RedirectResponse(url=redirect_url, status_code=status.HTTP_302_FOUND)
     set_session_cookie(
@@ -277,9 +277,7 @@ async def google_callback(
             return _login_error_redirect("callback_failed")
 
         logger.info("Serving a replayed Google callback from the existing session")
-        return _signed_in_redirect(
-            replay_session, welcome=bool(record.was_new_user)  # type: ignore[union-attr]
-        )
+        return _signed_in_redirect(replay_session)
 
     assert claim.record is not None  # CLAIMED always carries its row
     oauth_state = claim.record
@@ -386,7 +384,7 @@ async def google_callback(
             was_new_user=bool(newly_created),
         )
 
-        return _signed_in_redirect(session, welcome=bool(newly_created))
+        return _signed_in_redirect(session)
     except Exception as e:
         logger.error(f"Error during Google OAuth callback: {e}", exc_info=True)
         return _login_error_redirect("authentication_error")
@@ -714,8 +712,6 @@ async def email_verify(
         redirect_url = f"{client_domain}/auth/callback?success=true"
 
         if new_user:
-            redirect_url += "&welcome=true"
-
             # Check if newly created user has any pending project invitations. If so, send out the invitations.
             pending_invitations = (
                 project_role_invitation_crud.get_pending_invitations_for_email(

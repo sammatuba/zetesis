@@ -61,9 +61,9 @@ async def create_project(
             status_code=201,
             content=project.to_dict(),
         )
-    except PermissionError:
+    except PermissionError as e:
         return JSONResponse(status_code=403, content={
-            "message": "Project creation limit reached."
+            "message": str(e) or "Project creation limit reached."
         })
     except Exception as e:
         logger.error(f"Error creating project: {e}")

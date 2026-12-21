@@ -12,14 +12,12 @@ from app.database.models import (
     DataTableRow,
     Highlight,
     Message,
-    Onboarding,
     Paper,
     PaperNote,
     Project,
     ProjectPaper,
     ProjectRole,
     ProjectRoleInvitation,
-    Subscription,
     User,
     ZoteroConnection,
     ZoteroImportedItem,
@@ -92,34 +90,6 @@ class UserAdmin(ModelView, model=User):
         """Send notification email when a user is blocked via edit form."""
         if not is_created and getattr(model, "is_blocked", False):
             user_crud.send_block_notification(model)
-
-
-class OnboardingAdmin(ModelView, model=Onboarding):
-    column_list = [
-        Onboarding.id,
-        Onboarding.user_id,
-    ]
-    column_searchable_list = [
-        Onboarding.user_id,
-        Onboarding.research_fields,
-        Onboarding.job_titles,
-    ]
-
-
-class SubscriptionAdmin(ModelView, model=Subscription):
-    column_list = [
-        Subscription.id,
-        Subscription.user_id,
-        Subscription.plan,
-        Subscription.status,
-        Subscription.created_at,
-        Subscription.cancel_at_period_end,
-    ]
-    column_searchable_list = [
-        Subscription.user_id,
-        Subscription.plan,
-        Subscription.status,
-    ]
 
 
 class ProjectAdmin(ModelView, model=Project):
@@ -477,7 +447,6 @@ def setup_admin(app: FastAPI):
     )
 
     admin.add_view(UserAdmin)
-    admin.add_view(OnboardingAdmin)
     admin.add_view(PaperAdmin)
     admin.add_view(HighlightAdmin)
     admin.add_view(AnnotationAdmin)
@@ -488,7 +457,6 @@ def setup_admin(app: FastAPI):
     admin.add_view(ProjectRoleInvitationAdmin)
     admin.add_view(ProjectRoleAdmin)
     admin.add_view(ProjectPaperAdmin)
-    admin.add_view(SubscriptionAdmin)
     admin.add_view(DataTableExtractionJobAdmin)
     admin.add_view(DataTableExtractionResultAdmin)
     admin.add_view(DataTableRowAdmin)

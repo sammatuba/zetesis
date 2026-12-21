@@ -766,6 +766,8 @@
   },
   "remove_billing": {
     "intent": "docs/work/INTENT-remove-billing.md",
-    "status": "In progress on a branch; not merged, not released."
+    "verification": "docs/work/VERIFICATION-remove-billing.md",
+    "review": ".meos/reviews/20261221T022956Z.md (rework; the six findings applied, not reviewed again)",
+    "status": "On master, verified locally. Not released when written; the release goes out with the address move."
   }
 }

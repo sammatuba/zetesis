@@ -371,7 +371,7 @@ function PapersPageContent() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Project limit reached</AlertDialogTitle>
                         <AlertDialogDescription>
-                            You&apos;ve reached your project limit, so no new project can be created.
+                            You&apos;ve reached your project limit{subscription ? ` of ${subscription.limits.projects} projects` : ""}, so no new project can be created.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

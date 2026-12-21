@@ -85,6 +85,14 @@ def get_user_subscription_plan(db: Session, user: CurrentUser) -> SubscriptionPl
     return get_instance_plan()
 
 
+def _format_kb(size_kb: float) -> str:
+    """A size held in KB, for a message: "200 MB", "3 GB"."""
+    size_mb = size_kb / 1024
+    if size_mb >= 1024:
+        return f"{size_mb / 1024:g} GB"
+    return f"{size_mb:g} MB"
+
+
 def get_plan_limits(plan: SubscriptionPlan) -> Dict:
     """Get the limits for a specific subscription plan."""
     return SUBSCRIPTION_LIMITS.get(plan, SUBSCRIPTION_LIMITS[SubscriptionPlan.BASIC])
@@ -316,7 +324,7 @@ def can_user_access_knowledge_base(
         )
         return (
             False,
-            f"You have reached your knowledge base size limit ({int(kb_limit)} MB).",
+            f"You have reached your knowledge base size limit ({_format_kb(kb_limit)}).",
         )
 
     return True, None
