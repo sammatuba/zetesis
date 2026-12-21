@@ -92,7 +92,7 @@ def _owned_arxiv_match(db, user, source_key: str):
 def _check_limit(db, user, func_check, *args, **kwargs):
     ok, reason = func_check(db, user, *args, **kwargs)
     if not ok:
-        raise PermissionError(reason or "Subscription limit reached")
+        raise PermissionError(reason or "Usage limit reached")
 
 
 def _lock_import_admissions(db, user):

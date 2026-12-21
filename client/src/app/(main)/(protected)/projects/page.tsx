@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, Suspense, useMemo } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
 import { Project } from "@/lib/schema";
@@ -27,7 +27,6 @@ const FILTER_CONFIG: Record<ProjectFilter, { label: string; icon: React.ElementT
 function ProjectsPage() {
 	const { projects, isLoading, error, refetch: getProjects } = useProjects(true);
 	const { subscription } = useSubscription();
-	const router = useRouter();
 	const searchParams = useSearchParams();
 
 	const [showUsageAlert, setShowUsageAlert] = useState(true);
@@ -103,7 +102,7 @@ function ProjectsPage() {
 				sessionStorage.setItem(PROJECT_LIMIT_TOAST_KEY, "true");
 			}
 		}
-	}, [atProjectLimit, nearProjectLimit, subscription, router]);
+	}, [atProjectLimit, nearProjectLimit, subscription]);
 
 	// Empty state component
 	const EmptyState = () => (
