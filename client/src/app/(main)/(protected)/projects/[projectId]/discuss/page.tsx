@@ -203,7 +203,7 @@ function ProjectPage() {
                     <p className="text-xs leading-5 text-muted-foreground">{mentionSelection.paperIds.length ? `${mentionSelection.paperIds.length} selected paper(s) in scope` : `${papers.length} project papers in scope`}. Use @ to choose sources. Check the citations before updating your brief.</p>
                     {task && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Review discussion instructions</summary><p className="mt-2 whitespace-pre-wrap leading-5 [overflow-wrap:anywhere]">{prompt}</p></details>}
                     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-                    {chatDisabled ? <p className="text-sm text-muted-foreground">Your weekly chat credit limit has been reached.</p> : null}
+                    {chatDisabled ? <p className="text-sm text-muted-foreground">Your chat credit limit has been reached.</p> : null}
                     <Button onClick={handleNewQuery} disabled={chatDisabled || isSubmitting || !prompt.trim()} className="h-auto whitespace-normal py-2">{isSubmitting ? "Starting discussion…" : task?.action || "Start discussion"}<ArrowRight aria-hidden className="ml-2 h-4 w-4 shrink-0" /></Button>
                 </div>
                 <p className="text-xs leading-5 text-muted-foreground">Discussions are saved in this project. {project.role === ProjectRole.Admin ? "Review the answer, then open the Brief panel and use Edit brief to keep your conclusions." : "Share conclusions with a project admin to update the working brief."} {taskId === "experiment" && "Run the experiment in your research environment, then bring the results back for comparison."}</p>
