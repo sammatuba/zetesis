@@ -28,7 +28,7 @@ class TestAuthUrlEncoding(unittest.TestCase):
     def setUp(self) -> None:
         self.client = GoogleAuthClient()
         self.client.client_id = "cid"
-        self.client.redirect_uri = "https://openpaper.ai/api/auth/google/callback"
+        self.client.redirect_uri = "https://app.example.org/api/auth/google/callback"
 
     def test_params_are_percent_encoded(self) -> None:
         url = self.client.get_auth_url(state="abc123")
@@ -39,7 +39,7 @@ class TestAuthUrlEncoding(unittest.TestCase):
         self.assertEqual(query["scope"], ["openid email profile"])
         self.assertEqual(
             query["redirect_uri"],
-            ["https://openpaper.ai/api/auth/google/callback"],
+            ["https://app.example.org/api/auth/google/callback"],
         )
         self.assertEqual(query["state"], ["abc123"])
         self.assertNotIn(" ", urlparse(url).query)
