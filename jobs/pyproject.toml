@@ -9,7 +9,7 @@ packages = ["src"]
 name = "open-paper-jobs"
 version = "0.1.0"
 requires-python = ">= 3.12"
-description = "An Application to Run Jobs for the Open Paper project"
+description = "An Application to Run Jobs for the Zetesis project"
 readme = "README.md"
 dependencies = [
     "celery[auth,librabbitmq,msgpack,redis]>=5.6.2",

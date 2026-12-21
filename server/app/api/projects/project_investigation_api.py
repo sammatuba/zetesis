@@ -150,7 +150,7 @@ def preview_import(project_id:UUID,bundle:dict,db:Session=Depends(get_db),actor:
         for review in manuscript['peer_reviews']:
             entities.extend([review, *review['items']])
     elif manuscript.pop('peer_reviews'):
-        raise HTTPException(422, 'Refresh OpenPaper to import a bundle with peer reviews.')
+        raise HTTPException(422, 'Refresh Zetesis to import a bundle with peer reviews.')
     mapping={entity['id']:str(uuid4()) for entity in entities}
     # Paper identities are local to the exporting project. Imported entities receive new IDs.
     positions = {}

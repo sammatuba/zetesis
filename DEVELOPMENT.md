@@ -49,7 +49,7 @@ Optional (Zotero, Stripe, Discover, audio, email, PostHog, admin, etc.) are docu
 ## First-time setup
 
 ```bash
-git clone git@github.com:khoj-ai/openpaper.git && cd openpaper
+git clone git@github.com:sammatuba/openpaper.git && cd openpaper
 
 # Server
 cd server && uv sync && cp .env.example .env
@@ -194,7 +194,7 @@ that ships in production code isn't worth saving a paste.
 
 The browser fetches paper PDFs directly from the storage bucket using a
 presigned URL. That bucket's CORS rules list **exact origins including port** —
-`https://openpaper.ai` and `http://localhost:3000`, nothing else. Any other
+the production origin and `http://localhost:3000`, nothing else. Any other
 origin gets no `Access-Control-Allow-Origin` header, and the reader fails with
 `Error loading PDF: NetworkError when attempting to fetch resource` while the
 rest of the app works normally.

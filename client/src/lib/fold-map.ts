@@ -47,7 +47,7 @@ type Options = {
     collapsed: ReadonlySet<string>;
     /** Document-wide references; paragraphs that only define them are not on the map. */
     context: FoldContext;
-    /** Draw the findings each paragraph cites (documents OpenPaper built itself). */
+    /** Draw the findings each paragraph cites (documents Zetesis built itself). */
     findings: boolean;
 };
 

@@ -27,12 +27,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { fetchFromApi } from "@/lib/api";
 import { OpenAlexPaper, OpenAlexResponse } from "@/lib/schema";
-import { ArrowDownNarrowWide, Building2, CheckIcon, ChevronDown, Filter, Mail, Search, User, X } from "lucide-react";
+import { ArrowDownNarrowWide, Building2, CheckIcon, ChevronDown, Filter, Search, User, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FinderIntro } from "./FinderIntro";
+import { ISSUES_URL } from "@/lib/source";
 import PaperPreviewPanel from "./PaperPreviewPanel";
 import PaperResultCard from "./PaperResultCard";
 import { getOpenAlexTypeAheadAuthors, getOpenAlexTypeAheadInstitutions, OpenAlexTypeAheadAuthor, OpenAlexTypeAheadInstitution } from "./utils";
@@ -360,13 +361,6 @@ function FinderPageContent() {
                         </Link>
                         {" "}feature for finding research papers.
                     </p>
-                    <a
-                        href="mailto:saba@openpaper.ai"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
-                    >
-                        <Mail className="h-3.5 w-3.5" />
-                        Share feedback
-                    </a>
                 </AlertDescription>
             </Alert>
             <div className="space-y-4">
@@ -711,7 +705,7 @@ function FinderPageContent() {
                         </CardContent>
                         <CardFooter className="flex justify-end items-center gap-2">
                             <Button asChild variant="outline" size="sm">
-                                <Link href="https://github.com/khoj-ai/openpaper/issues">Report Issue</Link>
+                                <Link href={ISSUES_URL}>Report Issue</Link>
                             </Button>
                             <Button
                                 onClick={() => setError(null)}

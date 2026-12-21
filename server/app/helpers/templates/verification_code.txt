@@ -1,6 +1,6 @@
-Open Paper - Verification Code
+Zetesis - Verification Code
 
-Enter this verification code to sign in to your Open Paper account:
+Enter this verification code to sign in to your Zetesis account:
 
 {{verification_code}}
 

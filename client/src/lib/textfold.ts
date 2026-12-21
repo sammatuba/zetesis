@@ -192,7 +192,7 @@ export function foldMarkdown(source: string, title: string, documentId: string):
     return { format: 'textfold/doc', version: 0, id: documentId, title, lang: 'en',
         levels: [...FOLD_LEVELS], written: [],
         source: { kind: 'markdown', label: 'Project description' }, source_text: source,
-        provenance: { made_with: 'OpenPaper', ai_generated: false, local: true },
+        provenance: { made_with: 'Zetesis', ai_generated: false, local: true },
         sections, links: [] };
 }
 

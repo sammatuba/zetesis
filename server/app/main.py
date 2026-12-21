@@ -58,7 +58,7 @@ if os.getenv("MCP_ENABLED", "").lower() in {"1", "true", "yes"}:
 
 app = FastAPI(
     lifespan=mcp_app.lifespan if mcp_app else None,
-    title="Open Paper",
+    title="Zetesis",
     description="A web application for uploading and annotating papers.",
     version="1.0.0",
 )

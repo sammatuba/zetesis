@@ -365,7 +365,7 @@ Notes
   - S3 buckets and LLM keys are shared with your normal dev setup: this stack is
     isolated on process, port, and database, not on third-party state.
   - PDFs are fetched by the browser straight from the bucket, whose CORS rules
-    allow exact origins: https://openpaper.ai and http://localhost:3000 only. So
+    allow exact origins: the production origin and http://localhost:3000 only. So
     on the default 127.0.0.1:3100 the reader fails with a NetworkError while the
     rest of the app works. Until a dev origin is added to the bucket, open papers
     with:

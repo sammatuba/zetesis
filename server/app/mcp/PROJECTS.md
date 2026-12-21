@@ -1,4 +1,4 @@
-# OpenPaper MCP project management
+# Zetesis MCP project management
 
 The authenticated MCP server exposes five project operations. These tools reuse the existing SQLAlchemy project membership model and subscription checks. Release evidence belongs in `docs/work/VERIFICATION-mcp-project-release.md`.
 
@@ -55,7 +55,7 @@ The required PostgreSQL runner creates a socket-only cluster and rejects skipped
 
 Build the reviewed backend, apply the additive ledger migration with `bash deploy/deploy.sh migrate`, then deploy. Application rollback leaves the ledger migration and its records intact. Do not downgrade production schema to roll back code.
 
-After merge and deployment, reconnect/refresh the OpenPaper MCP integration if the ChatGPT tool manifest still lists only the older tools. Availability in source code does not imply availability on the deployed MCP endpoint.
+After merge and deployment, reconnect/refresh the Zetesis MCP integration if the ChatGPT tool manifest still lists only the older tools. Availability in source code does not imply availability on the deployed MCP endpoint.
 
 ## Deferred
 

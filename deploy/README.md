@@ -26,6 +26,8 @@ off by default so upstream merges stay clean:
 | missing `STRIPE_API_KEY` / `FIRECRAWL_API_KEY` | server starts; billing endpoints and the web-scrape tool fail only when called. |
 | missing `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | provider skipped instead of failing startup; set `LLM_FALLBACK_PROVIDER=` empty. |
 | missing `E2B_API_KEY` | server starts; chart unit conversion and computed columns report the missing sandbox. |
+| missing `RESEND_API_KEY` or `MAIL_FROM_ADDRESS` | no email is sent; the functions log and return. The sender and `MAIL_REPLY_TO` have no default. |
+| missing `ROOT_EMAIL` / `CROSSREF_MAILTO` | no alert goes to an administrator; Crossref requests carry no contact and use its slower public pool. |
 | `WEB_CONCURRENCY=1` | gunicorn worker count (Cloud Run reports the host's CPUs). |
 | `--build-arg NEXT_PUBLIC_API_URL=...` | client image for a different origin, no PostHog/Stripe keys. |
 | `AWS_ENDPOINT_URL_S3` | boto3 talks to GCS through its S3 interop API with an HMAC key (no code change; botocore honours it). |

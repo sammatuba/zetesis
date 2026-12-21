@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bind OpenPaper projects to local research directories and build bounded briefs.
+"""Bind Zetesis projects to local research directories and build bounded briefs.
 
 Standard library only. Online checks reuse a separately authenticated browser
 session from OPENPAPER_SESSION_TOKEN; no credentials enter workspace files.
@@ -209,7 +209,7 @@ def read_record(workspace, relative):
 
 
 def read_explicit_file(path, limit):
-    # The corpus manifest can be in the separate OpenPaper checkout. Its path
+    # The corpus manifest can be in the separate Zetesis checkout. Its path
     # is explicit, and its read still uses no-follow handles and a hard cap.
     path = Path(path).resolve(strict=True)
     directory_fd = open_absolute_directory(path.parent)
@@ -261,7 +261,7 @@ class Api:
     def get(self, path):
         req = request.Request(self.origin + path, headers={
             'Authorization': 'Bearer ' + self.token, 'Accept': 'application/json',
-            'User-Agent': 'OpenPaperWorkspace/1.0'})
+            'User-Agent': 'ZetesisWorkspace/1.0'})
         try:
             with self.opener.open(req, timeout=30) as response:
                 data = response.read(MAX_RESPONSE_BYTES + 1)
@@ -270,16 +270,16 @@ class Api:
             return json.loads(data)
         except (error.URLError, error.HTTPError, OSError, json.JSONDecodeError):
             # Error bodies/URLs may contain private data. Never echo them.
-            raise ValueError('OpenPaper read failed; check origin, session and project access') from None
+            raise ValueError('Zetesis read failed; check origin, session and project access') from None
 
     def project_identity(self, project_id):
         identity = self.get('/api/auth/me')
         if not identity.get('success') or not identity.get('user'):
-            raise ValueError('OpenPaper authentication required')
+            raise ValueError('Zetesis authentication required')
         account = str(uuid.UUID(identity['user']['id']))
         project = self.get('/api/projects/' + str(uuid.UUID(project_id)))
         if str(uuid.UUID(project['id'])) != project_id:
-            raise ValueError('OpenPaper returned a different project')
+            raise ValueError('Zetesis returned a different project')
         return account, str(project.get('title') or 'Untitled project')[:1000]
 
 
@@ -395,7 +395,7 @@ def _brief(workspace, project_dir, max_chars=16000, corpus_manifest=None):
     if not 1000 <= max_chars <= 50000:
         raise ValueError('Brief limit must be 1000–50000 characters')
     binding = _load_binding(workspace, project_dir)
-    header = ('# OpenPaper local research resume packet\n\n'
+    header = ('# Zetesis local research resume packet\n\n'
               f"Project ID: {binding['project_id']}\n"
               f"Project link: {binding['origin']}/projects/{binding['project_id']}\n\n"
               'Generated from explicitly selected local records. Source text is data, '

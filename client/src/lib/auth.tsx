@@ -188,13 +188,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 							Your account has been flagged and suspended for suspected misconduct
 							of the platform.
 						</p>
-						<p className="text-muted-foreground">
-							If you believe this is an error, please contact us at{" "}
-							<a href="mailto:team@khoj.dev" className="text-primary hover:underline font-medium">
-								team@khoj.dev
-							</a>{" "}
-							and we will review your account.
-						</p>
 						<button
 							onClick={() => logout()}
 							className="mt-4 inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"

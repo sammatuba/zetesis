@@ -123,7 +123,7 @@ const base = process.env.OPENPAPER_BROWSER_BASE || 'http://127.0.0.1:3011';
                 const dark = await paper();
                 await page.evaluate(() => document.documentElement.classList.remove('dark'));
                 await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
-                assert.notEqual(await paper(), dark, 'reader follows OpenPaper theme');
+                assert.notEqual(await paper(), dark, 'reader follows Zetesis theme');
                 await page.evaluate(() => document.documentElement.classList.add('dark'));
                 assert.equal(await paper(), dark);
             }

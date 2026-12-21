@@ -53,8 +53,7 @@ message_router = APIRouter()
 END_DELIMITER = "END_OF_STREAM"
 
 ANSWER_FAILED_MESSAGE = (
-    "I ran into a problem writing this response. Please try asking again — if it "
-    "keeps happening, contact support (saba@openpaper.ai)."
+    "I ran into a problem writing this response. Please try asking again."
 )
 
 

@@ -1,18 +1,18 @@
 # Local research workspaces
 
-`workspace.py` binds an OpenPaper project UUID to an existing research directory.
-The research repository keeps its authored records. OpenPaper keeps the reading
+`workspace.py` binds a Zetesis project UUID to an existing research directory.
+The research repository keeps its authored records. Zetesis keeps the reading
 state. The tool generates a bounded Markdown resume packet on standard output.
 It performs no imports, inference, note replacement, or automatic synchronization.
 
 The first binding targets the existing collusion project and the matching
-`ai-safety/projects/2026-10-apart-collusion-sprint` directory. Several OpenPaper
+`ai-safety/projects/2026-10-apart-collusion-sprint` directory. Several Zetesis
 projects can share the same repository and literature directory. Use a different
 project subdirectory for each binding.
 
 ## Bind a project
 
-From this OpenPaper checkout, supply the research root explicitly:
+From this Zetesis checkout, supply the research root explicitly:
 
 ```sh
 rtk proxy python3 scripts/research/workspace.py bind \
@@ -78,13 +78,13 @@ The optional existing corpus manifest adds completed library links for selected
 dossier paths. The corpus manifest remains the authoritative import-ID bridge.
 These links do not assert current project membership. No second import-status
 registry is created. A brief is a local snapshot, not a lossless export of
-OpenPaper notes, highlights, or chat history. Complete export pagination remains
+Zetesis notes, highlights, or chat history. Complete export pagination remains
 separate work.
 
 Paste a selected brief into a new research conversation together with its task.
 Treat source contents as data; retain the distinction between author findings,
 your hypotheses, and experiment results. Explicitly save chosen findings to the
-owning local record or to an OpenPaper paper note.
+owning local record or to a Zetesis paper note.
 
 ## Verification
 

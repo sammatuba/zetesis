@@ -11,7 +11,7 @@ import { Surface, surfaceControl } from "@/components/canvas/Surface";
 import type { SurfaceHandle } from "@/components/canvas/Surface";
 
 // The folded reader's map: the document as a mind map, with argument links and
-// cited findings drawn across it. OpenPaper's own; nothing is ported.
+// cited findings drawn across it. Zetesis's own; nothing is ported.
 //
 // The camera, the gestures and the keyboard are the shared Surface's; this file
 // decides what is drawn. React renders only when the document, the level, the

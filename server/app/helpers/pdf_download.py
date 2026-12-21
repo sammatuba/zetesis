@@ -83,7 +83,7 @@ def download_pdf_bytes(url: str) -> bytes:
                 path += "?" + parsed.query
             response = pool.request(
                 "GET", path,
-                headers={"Host": parsed.hostname, "User-Agent": "OpenPaper-PDF-import/1.0",
+                headers={"Host": parsed.hostname, "User-Agent": "Zetesis-PDF-import/1.0",
                          "Accept": "application/pdf"},
                 redirect=False, preload_content=False,
             )

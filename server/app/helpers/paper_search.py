@@ -96,8 +96,11 @@ def _request_with_retry(
 CROSSREF_MAX_ATTEMPTS = 3
 CROSSREF_RETRY_DELAY = 2  # seconds, doubled per attempt
 # UA with mailto to use Crossref's polite pool rate limits, worth 3 req/s and 3 concurrent on search queries vs default 1.
-CROSSREF_MAILTO = os.getenv("CROSSREF_MAILTO", "team@khoj.dev")
-CROSSREF_USER_AGENT = f"OpenPaper/1.0 (https://openpaper.ai); mailto:{CROSSREF_MAILTO}"
+# The contact is that of whoever runs this instance, so it has no default.
+CROSSREF_MAILTO = os.getenv("CROSSREF_MAILTO")
+CROSSREF_USER_AGENT = "Zetesis/1.0" + (
+    f" (mailto:{CROSSREF_MAILTO})" if CROSSREF_MAILTO else ""
+)
 
 
 def _crossref_get(url: str, params: Optional[dict] = None) -> requests.Response:

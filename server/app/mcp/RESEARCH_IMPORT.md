@@ -1,4 +1,4 @@
-# OpenPaper MCP research PDF import — rollout and SwarmLab
+# Zetesis MCP research PDF import — rollout and SwarmLab
 
 **Branch:** `feat/mcp-url-import`, based on the authenticated project-management feature `feat/mcp-project-management`. Deploy only from this reviewed branch (not `master`) until the earlier PR is merged.
 
@@ -71,7 +71,7 @@ Read `deploy/README.md` and confirm `deploy/config.env` still targets the correc
 
 ## Acceptance and import protocol
 
-1. Reconnect/refresh the existing ChatGPT OpenPaper integration after deploying. Confirm both tools appear. No new credentials shared here.
+1. Reconnect/refresh the existing ChatGPT Zetesis integration after deploying. Confirm both tools appear. No new credentials shared here.
 2. `list_projects` → verify the exact SwarmLab project. `list_project_papers` → record existing links.
 3. Select **one** pending arXiv item (for example Distributional AGI Safety, https://arxiv.org/abs/2512.16856). Generate and persist one fresh UUID; call `import_paper_from_url`. If an error or timeout occurs, retry **only with that same request ID and URL**. Query `get_paper_import_status`, wait for completed job, then read back the actual project paper ID and extracted text/title. Never claim an ingest on a `submitted` response alone.
 4. Once the pilot is confirmed, process the remaining canonical arXiv/OpenReview entries sequentially, reconciling status and duplicates after each batch; respect storage/compute quotas and rate limits.

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import {
+    Code2,
     Gift,
     LogOut,
     MessageCircleQuestion,
     Moon,
-    Route,
     Settings,
     Sun,
     User as UserIcon,
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { User } from "@/lib/auth";
 import { getAlphaHashToBackgroundColor, getInitials } from "@/lib/utils";
+import { ISSUES_URL, SOURCE_URL } from "@/lib/source";
 import { ReferralEntry } from "./referralEntry";
 
 export const UserAvatar = ({ user, className, iconSize }: { user: User, className: string, iconSize: number }) => {
@@ -77,19 +78,19 @@ export const UserMenuContent = ({
             </Button>
         </Link>
         {/* Feedback section */}
-        <Link href="https://github.com/khoj-ai/openpaper/issues" target="_blank" className="w-full">
+        <Link href={ISSUES_URL} target="_blank" className="w-full">
             <Button variant="ghost" className="w-full justify-start">
                 <MessageCircleQuestion size={16} className="mr-2" />
                 Feedback
             </Button>
         </Link>
-        <Link href="/pricing" className="w-full">
+        <Link href={SOURCE_URL} target="_blank" className="w-full">
             <Button
                 variant="ghost"
                 className="w-full justify-start"
             >
-                <Route size={16} className="mr-2" />
-                Plans
+                <Code2 size={16} className="mr-2" />
+                Source code
             </Button>
         </Link>
         {referralEntry && (

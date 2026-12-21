@@ -1,72 +1,40 @@
-# ![Open Paper](https://raw.githubusercontent.com/sabaimran/openpaper/refs/heads/master/client/src/app/openpaper.svg) Open Paper
+# Zetesis
 
-**The fastest way to annotate and deeply understand research papers.**
+Zetesis is a workspace for research reading. A project starts from a question. You read each paper with a reading record, capture findings that carry the passage they came from, relate the findings to your claims, and write the manuscript from them.
 
-Open Paper is a workspace for reading research. Upload your papers, highlight and annotate them, take notes, and ask questions — with an AI assistant that grounds every answer in verifiable citations you can click to jump straight to the source.
+The name is the Greek word for inquiry.
 
-Try it at **[openpaper.ai](https://openpaper.ai)**.
+## A modified version of Open Paper
 
-![The Open Paper](./demo.gif)
+Zetesis is a fork of [Open Paper](https://github.com/khoj-ai/openpaper) by Khoj Inc. It has been modified since 2 November 2026 and is not affiliated with or endorsed by Khoj Inc. The paper library, the PDF reader, annotations, paper chat, data tables, discovery, the Zotero import and audio overviews come from Open Paper.
 
-## Why Open Paper?
+Changed or added in this fork:
 
-Reading papers means constant context switching: looking up unfamiliar terms, chasing references, re-finding that one result you highlighted three papers ago. Open Paper brings all of that into one place, so you can stay in the flow of actually reading.
+- Project pages built around a question: Overview, Read, Evidence, Write and a canvas.
+- Reading records: six questions answered for each paper, each answer with a passage.
+- Findings tied to exact passages, claims, and the relations between them.
+- A manuscript view with peer-review tracking.
+- A folded reader for project briefs.
+- An MCP server, so an outside assistant can read a project and import papers.
+- Deployment to Cloud Run, with one release line.
 
-## Features
+Removed in this fork: the original project's landing page, pricing page, blog, legal pages, marketing emails and analytics tags.
 
-### Read with an AI assistant by your side
+The identifier `openpaper` remains in saved file formats, storage keys, cloud resource names and the repository name. Records under `docs/work` are dated and keep the name that was in use when they were written.
 
-![ai copilot](https://assets.khoj.dev/op_chat_1.png)
+## Running it
 
-Your paper and the AI assistant sit side by side, so you never leave the document. As soon as you upload a PDF, you get an AI-generated brief and starter questions to ground yourself before diving in. Every response uses contextual citations — click one and you're taken to the exact passage in the paper it came from. Trust, but verify.
-
-> **Curious how we verify our answers?** We built [ResearchQA](https://arxiv.org/abs/2607.11074), a citation-grounded benchmark for scientific QA, to measure exactly that. See the [evaluation suite](./server/evals/README.md) for the methods, metrics, and how to run it yourself.
-
-### Highlight, annotate, and take notes
-
-![annotations](https://assets.khoj.dev/op_annotations_1.jpeg)
-
-Select any text to highlight it, attach a comment, or send it to the AI assistant for a deeper explanation. Notes live in context with your paper, with a markdown view when you want it. Your annotations help you recall insights quickly and jump back to the parts that mattered.
-
-### Organize papers into projects
-
-Group related papers into projects and unlock cross-paper insights. Ask questions that span your whole collection, generate artifacts, and keep verifiable citations throughout. Data tables let you define custom schemas to extract key fields across every paper in a project — each cell grounded in its source — and export to CSV when you're ready to analyze.
-
-### Understand topics across your library
-
-Ask a research question and get a synthesized answer drawing on the papers in your library, so your accumulated reading actually compounds.
-
-### Discover new papers
-
-Search the open-access literature to find relevant papers, and pull them into your library with one click.
-
-### Import from Zotero
-
-Connect your Zotero account to import your existing library and keep it automatically in sync.
-
-### Listen on the go
-
-Generate audio overviews of your papers for when reading isn't an option.
-
-## Self-hosting
-
-Open Paper is open source, and you can run the full stack yourself. Fair warning: it's built primarily as a hosted service and isn't optimized for self-hosting, so expect some assembly (Postgres, S3-compatible storage, LLM API keys, background workers). The setup in [DEVELOPMENT.md](./DEVELOPMENT.md) is the best starting point.
-
-## Contributing
-
-Contributions are welcome! To get a local development environment running:
-
-- **[DEVELOPMENT.md](./DEVELOPMENT.md)** — full setup guide: prerequisites, environment variables, and how to start all three services.
-- **[server/README.md](./server/README.md)** — the FastAPI backend.
-- **[client/README.md](./client/README.md)** — the Next.js web app.
-- **[jobs/README.md](./jobs/README.md)** — the Celery worker for async processing (PDF parsing, Zotero sync, audio).
-
-Found a bug or have a feature idea? [Open an issue](https://github.com/khoj-ai/openpaper/issues).
+- [DEVELOPMENT.md](./DEVELOPMENT.md): the local setup, the environment variables and how to start the three services.
+- [server/README.md](./server/README.md): the FastAPI backend.
+- [client/README.md](./client/README.md): the Next.js web application.
+- [jobs/README.md](./jobs/README.md): the worker for PDF parsing, Zotero sync and audio.
+- [deploy/README.md](./deploy/README.md): the Cloud Run deployment.
 
 ## Acknowledgements
 
-The five folded reading levels and the `textfold/doc` document format used by project briefs originate from [TextFold](https://github.com/chenxiachan/textfold) by Xia Chen (Apache-2.0). Open Paper implements the format with its own reader.
+- [Open Paper](https://github.com/khoj-ai/openpaper) by Khoj Inc. (AGPL-3.0), the work this fork is based on.
+- The five folded reading levels and the `textfold/doc` document format used by project briefs originate from [TextFold](https://github.com/chenxiachan/textfold) by Xia Chen (Apache-2.0). Zetesis implements the format with its own reader.
 
 ## License
 
-Open Paper is licensed under the [AGPL-3.0](./LICENSE).
+Zetesis is licensed under the [AGPL-3.0](./LICENSE), as Open Paper is. The source of the running version is this repository.

@@ -147,7 +147,7 @@ class Api:
         self.opener = request.build_opener(NoRedirect())
 
     def call(self, method, path, data=None, content_type="application/json"):
-        headers = {"Cookie": "session_token=" + self.cookie, "Accept": "application/json", "User-Agent": "OpenPaperCorpus/1.0"}
+        headers = {"Cookie": "session_token=" + self.cookie, "Accept": "application/json", "User-Agent": "ZetesisCorpus/1.0"}
         if data is not None:
             headers["Content-Type"] = content_type
         req = request.Request(self.base + path, data=data, headers=headers, method=method)
@@ -282,7 +282,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--id", help="Exact entry ID")
-    parser.add_argument("--base-url", help="Authenticated Open Paper origin")
+    parser.add_argument("--base-url", help="Authenticated Zetesis origin")
     args = parser.parse_args()
     if args.command == "inventory":
         if args.manifest.exists(): parser.error("Manifest exists; choose a new output path to avoid destroying state")

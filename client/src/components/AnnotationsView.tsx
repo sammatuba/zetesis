@@ -411,7 +411,7 @@ export function AnnotationsView({
 													)}
 												</div>
 												<span className="text-sm font-medium text-foreground">
-													{isAI ? 'Open Paper' : user?.name || 'User'}
+													{isAI ? 'Zetesis' : user?.name || 'User'}
 												</span>
 												<span className="text-xs text-muted-foreground">
 													{formatAnnotationDate(annotation.created_at)}

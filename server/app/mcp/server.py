@@ -58,7 +58,7 @@ def create_mcp_app():
         base_url=public_origin, redirect_path="/api/mcp/auth/callback",
         required_scopes=["openid", "email"], client_storage=storage,
         jwt_signing_key=os.environ["MCP_JWT_SIGNING_KEY"], forward_resource=False)
-    mcp = FastMCP("Open Paper", auth=auth, instructions=(
+    mcp = FastMCP("Zetesis", auth=auth, instructions=(
         "Search indexed evidence with search or search_evidence, then fetch the exact item before citing. "
         "Use get_project_context to resume a project; follow next_offset and truncation flags. "
         "Use get_project_investigation for the saved question, claims, findings and reviewer requests. "
@@ -259,7 +259,7 @@ def create_mcp_app():
 
     @mcp.tool(meta={"openai/fileParams": ["file"]}, annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
     async def upload_paper_file(file: PaperFile, project_id: str | None = None) -> dict:
-        """Upload one PDF attached to this ChatGPT conversation directly to Open Paper. Use ChatGPT's file handoff, never a sandbox path or browser UI. Optional project requires editor access. Same content/destination reuses the upload job. Poll get_paper_upload_status until completed."""
+        """Upload one PDF attached to this ChatGPT conversation directly to Zetesis. Use ChatGPT's file handoff, never a sandbox path or browser UI. Optional project requires editor access. Same content/destination reuses the upload job. Poll get_paper_upload_status until completed."""
         if file.mime_type and file.mime_type != "application/pdf":
             raise ValueError("Attach a PDF file")
         from app.mcp.uploads import import_pdf

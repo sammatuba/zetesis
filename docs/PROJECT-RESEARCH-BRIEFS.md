@@ -72,15 +72,15 @@ citations, experimental setup differences, a search date and explicit coverage
 limits. An authorized client of the existing create/PATCH project API can
 optionally supply a validated `research_brief` document alongside `description`.
 
-The reader is OpenPaper's own component (`client/src/components/fold/FoldedReader.tsx`,
+The reader is Zetesis's own component (`client/src/components/fold/FoldedReader.tsx`,
 level logic in `client/src/lib/fold-view.ts`). It renders the saved document in
 the page with the app's Markdown renderer: no frame, no browser storage, no
 request and no model call. The five reading levels and the `textfold/doc` format
 originate from [TextFold](https://github.com/chenxiachan/textfold) by Xia Chen
-(Apache-2.0); OpenPaper implements the format and ships none of TextFold's code.
-Until 2026-11-18 OpenPaper embedded TextFold's reader; its word morphs, gesture
+(Apache-2.0); Zetesis implements the format and ships none of TextFold's code.
+Until 2026-11-18 Zetesis embedded TextFold's reader; its word morphs, gesture
 zoom, display settings and browser-local highlights were not carried over. The
-map is OpenPaper's own (`client/src/components/fold/FoldMap.tsx`, layout in
+map is Zetesis's own (`client/src/components/fold/FoldMap.tsx`, layout in
 `client/src/lib/fold-map.ts`). See `docs/work/STRATEGY-native-fold-reader.md`.
 
 Deployment requires migration `project_research_brief_01` before the updated web

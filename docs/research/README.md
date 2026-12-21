@@ -1,6 +1,6 @@
 # Research content lives in the research repositories
 
-This repository holds the OpenPaper application. Research records belong in the research repository of their program, in the folder bound to the OpenPaper project. The rule and its reasons are in [STRATEGY-research-organization.md](../work/STRATEGY-research-organization.md).
+This repository holds the Zetesis application. Research records belong in the research repository of their program, in the folder bound to the Zetesis project. The rule and its reasons are in [STRATEGY-research-organization.md](../work/STRATEGY-research-organization.md).
 
 Moved on 2026-12-04 from commit `8e70bd81`:
 

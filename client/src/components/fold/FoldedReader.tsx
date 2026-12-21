@@ -18,7 +18,7 @@ import { serializeTextFold } from "@/lib/textfold";
 import { LEVEL_LABELS, LEVEL_ORDER, foldContext, linksFrom, nextStep, provenanceLine, unitView, withReferences } from "@/lib/fold-view";
 import type { FoldContext } from "@/lib/fold-view";
 
-// OpenPaper's folded reader. It renders a textfold/doc document in the page
+// Zetesis's folded reader. It renders a textfold/doc document in the page
 // with the app's own Markdown renderer and tokens: no frame, no storage, no
 // request and no model call. Reading levels and the document format originate
 // from TextFold by Xia Chen (https://github.com/chenxiachan/textfold).
@@ -33,7 +33,7 @@ type Props = {
     /** Offer the document as a Textfold JSON file. */
     exportable?: boolean;
     /**
-     * Set only for documents OpenPaper built itself (investigation previews):
+     * Set only for documents Zetesis built itself (investigation previews):
      * paragraphs then show their attribution and findings, and a finding opens
      * at the returned address (null renders it as plain text). Imported briefs
      * never get this, so their extension fields are kept for export, not shown.

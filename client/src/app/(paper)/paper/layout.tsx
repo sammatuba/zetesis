@@ -27,29 +27,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Open Paper",
-	description: "The fastest way to annotate and deeply understand research papers.",
+	title: "Zetesis",
+	description: "Read research papers, record findings, and tie each claim to its evidence.",
 	icons: {
 		icon: "/icon.svg"
 	},
 	openGraph: {
-		title: "Open Paper",
-		description: "The fastest way to annotate and deeply understand research papers.",
-		images: [
-			{
-				url: "https://assets.khoj.dev/openpaper/hero_open_paper2.png",
-				width: 1280,
-				height: 640,
-				alt: "Open Paper",
-			}
-		],
+		title: "Zetesis",
+		description: "Read research papers, record findings, and tie each claim to its evidence.",
 		type: "website",
 	},
 	twitter: {
-		card: "summary_large_image",
-		title: "Open Paper",
-		description: "The fastest way to annotate and deeply understand your research papers.",
-		images: ["https://assets.khoj.dev/openpaper/hero_open_paper2.png"],
+		card: "summary",
+		title: "Zetesis",
+		description: "Read research papers, record findings, and tie each claim to its evidence.",
 	},
 };
 
@@ -76,7 +67,6 @@ export default function RootLayout({
     `,
 					}}
 				/>
-				<script defer data-domain="openpaper.ai" src="https://plausible.io/js/script.js"></script>
 			</head>
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
@@ -92,12 +82,12 @@ export default function RootLayout({
 										<Separator orientation="vertical" className="mr-2 h-4" />
 										<Link href="/" className="flex flex-1 items-center gap-2 hover:opacity-80 transition-opacity">
 											<Image
-												src="/openpaper.svg"
+												src="/zetesis.svg"
 												width={24}
 												height={24}
-												alt="Open Paper Logo"
+												alt="Zetesis Logo"
 											/>
-											<span className="text-sm font-semibold">Open Paper</span>
+											<span className="text-sm font-semibold">Zetesis</span>
 										</Link>
 									{/* Desktop buttons */}
 								<div className="hidden md:flex items-center gap-2">

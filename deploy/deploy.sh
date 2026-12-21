@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Personal Cloud Run deploy for Open Paper. Idempotent: every step can be rerun.
+# Personal Cloud Run deploy for Zetesis. Idempotent: every step can be rerun.
 #
 #   deploy/deploy.sh bootstrap   project, billing, APIs, registry, service account, queue
 #   deploy/deploy.sh secrets-init    prompt for every secret not yet in Secret Manager
@@ -70,7 +70,7 @@ cmd_bootstrap() {
   require_login
   log "project $PROJECT_ID"
   if ! gcloud projects describe "$PROJECT_ID" >/dev/null 2>&1; then
-    gcloud projects create "$PROJECT_ID" --name="Open Paper personal"
+    gcloud projects create "$PROJECT_ID" --name="Zetesis personal"
   fi
   gcloud config set project "$PROJECT_ID" >/dev/null 2>&1
   if [[ -z "$(gcloud billing projects describe "$PROJECT_ID" --format='value(billingAccountName)' 2>/dev/null)" ]]; then
@@ -89,7 +89,7 @@ cmd_bootstrap() {
     gcloud artifacts repositories create "$REPO" --location="$REGION" --repository-format=docker
   log "service account $RUNTIME_SA"
   gcloud iam service-accounts describe "$RUNTIME_SA" >/dev/null 2>&1 || \
-    gcloud iam service-accounts create "$SA_NAME" --display-name="Open Paper runtime"
+    gcloud iam service-accounts create "$SA_NAME" --display-name="Zetesis runtime"
   # aiplatform.user: Gemini runs on Vertex AI as this account (no API key).
   for role in roles/secretmanager.secretAccessor roles/cloudtasks.enqueuer roles/cloudtasks.taskDeleter roles/run.invoker roles/logging.logWriter roles/aiplatform.user; do
     gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${RUNTIME_SA}" --role="$role" --condition=None >/dev/null

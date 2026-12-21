@@ -1,7 +1,7 @@
 # Dev image for the Next client, used only by docker-compose.dev.yml.
 #
 # The production Dockerfile can't be reused for local work: it bakes
-# NEXT_PUBLIC_API_URL=https://api.openpaper.ai into the bundle at build time and
+# NEXT_PUBLIC_API_URL into the bundle at build time and
 # its source-map stage needs PostHog build secrets. This image installs
 # dependencies only — source arrives via bind mount and `next dev` compiles it.
 FROM node:24-slim

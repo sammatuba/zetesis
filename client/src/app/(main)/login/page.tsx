@@ -7,12 +7,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, Check, Loader2, Tag } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import Link from "next/link";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { fetchFromApi } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
+import { SOURCE_URL } from "@/lib/source";
 
 const REFERRAL_STORAGE_KEY = 'op_ref';
 const REFERRAL_MANUAL_FLAG_KEY = 'op_ref_via_manual';
@@ -89,7 +89,7 @@ function LoginContent() {
 					setError('That sign-in link took too long to complete. Please try again.');
 					break;
 				case 'not_allowed':
-					setError('This Open Paper instance is private. Sign-in is limited to approved accounts.');
+					setError('This Zetesis instance is private. Sign-in is limited to approved accounts.');
 					break;
 				case 'login_cancelled':
 					setError('Sign-in was cancelled. Please try again when you’re ready.');
@@ -223,7 +223,7 @@ function LoginContent() {
 	}
 
 	let headerContent = {
-		title: "Sign in to Open Paper",
+		title: "Sign in to Zetesis",
 		description: "Connect with an account to access your papers, projects, and annotations."
 	};
 
@@ -412,10 +412,8 @@ function LoginContent() {
 				</CardContent>
 				<CardFooter className="text-sm text-muted-foreground text-start">
 					<div className="flex flex-wrap gap-1 justify-start">
-						<span>By signing in, you agree to our</span>
-						<Link href="/tos" className="text-primary hover:underline">Terms of Service</Link>
-						<span>and</span>
-						<Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+						<span>A private instance. A modified version of Open Paper by Khoj Inc., under the AGPL-3.0.</span>
+						<a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Source code</a>
 					</div>
 				</CardFooter>
 			</Card>

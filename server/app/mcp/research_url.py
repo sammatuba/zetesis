@@ -25,7 +25,7 @@ _ALLOWED_PDF_HOSTS = frozenset({
 })
 _ARXIV = re.compile(r"^(?:abs|pdf)/([0-9]{4}\.[0-9]{4,5}(?:v[0-9]+)?|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:\.pdf)?$", re.I)
 _OPENREVIEW_ID = re.compile(r"^[A-Za-z0-9_-]{4,128}$")
-_UA = "OpenPaper-MCP/1.0 (research PDF import)"
+_UA = "Zetesis-MCP/1.0 (research PDF import)"
 DOWNLOAD_TIMEOUT = 60
 
 

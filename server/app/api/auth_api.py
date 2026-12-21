@@ -38,8 +38,6 @@ from app.database.telemetry import track_event
 from app.helpers.abuse_detection import check_signup_abuse, send_abuse_alert
 from app.helpers.email import (
     CLIENT_DOMAIN,
-    add_to_default_audience,
-    send_onboarding_email,
     send_project_invite_email,
 )
 from app.schemas.user import CurrentUser, UserCreateWithProvider, UserUpdate
@@ -353,12 +351,6 @@ async def google_callback(
 
         # Track user signup event
         if newly_created:
-            add_to_default_audience(
-                email=str(db_user.email), name=str(db_user.name) or None
-            )
-            send_onboarding_email(
-                email=str(db_user.email), name=str(db_user.name) or None
-            )
             track_event(
                 "user_signup",
                 properties={"auth_provider": "google"},
@@ -563,7 +555,7 @@ async def email_signin(
             logger.warning(f"Rejected email sign-in for non-allowlisted email: {email}")
             return AuthResponse(
                 success=False,
-                message="This Open Paper instance is private. Sign-in is limited to approved accounts.",
+                message="This Zetesis instance is private. Sign-in is limited to approved accounts.",
             )
 
         # Check if user exists with email auth provider
@@ -723,10 +715,6 @@ async def email_verify(
 
         if new_user:
             redirect_url += "&welcome=true"
-            add_to_default_audience(email=email, name=None)
-            send_onboarding_email(
-                email=str(db_user.email), name=str(db_user.name) or None
-            )
 
             # Check if newly created user has any pending project invitations. If so, send out the invitations.
             pending_invitations = (

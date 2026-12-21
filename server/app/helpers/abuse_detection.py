@@ -4,12 +4,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from app.database.models import User
-from app.helpers.email import send_email
+from app.helpers.email import CLIENT_DOMAIN, SERVICE_NAME, send_email
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
-ADMIN_EMAIL = os.getenv("ROOT_EMAIL", "saba@khoj.dev")
+ADMIN_EMAIL = os.getenv("ROOT_EMAIL")
 ABUSE_LOOKBACK_DAYS = 30
 
 
@@ -218,18 +218,21 @@ def send_abuse_alert(new_user: User, matches: list[dict]) -> None:
 
         <p style="margin-top:16px;color:#666;">
             You can block this user from the
-            <a href="https://openpaper.ai/admin">admin panel</a>.
+            <a href="{CLIENT_DOMAIN}/admin">admin panel</a>.
         </p>
     </div>
     """
+
+    if not ADMIN_EMAIL:
+        logger.info("Abuse alert not sent: ROOT_EMAIL is not set.")
+        return
 
     try:
         send_email(
             to_email=ADMIN_EMAIL,
             subject=f"[Abuse Alert] Suspicious signup: {new_email}",
             html_content=html,
-            from_name="Open Paper Alerts",
-            from_address="noreply@updates.openpaper.ai",
+            from_name=f"{SERVICE_NAME} Alerts",
         )
         logger.info(f"Abuse alert sent for new user {new_email}")
     except Exception as e:

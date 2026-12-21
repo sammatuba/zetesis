@@ -5,7 +5,6 @@ from app.database.crud.onboarding_crud import OnboardingCreate, onboarding_crud
 from app.database.crud.user_crud import user as user_crud
 from app.database.database import get_db
 from app.database.telemetry import track_event
-from app.helpers.email import send_profile_email
 from app.schemas.user import CurrentUser, UserUpdate
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -105,8 +104,6 @@ async def create_onboarding(
             properties=prepared_onboarding,
             db=db,
         )
-
-        send_profile_email(onboarding)
 
         return JSONResponse(
             status_code=201,
