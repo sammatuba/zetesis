@@ -40,7 +40,7 @@ class EmailSenderTests(unittest.TestCase):
         with patch.object(email, "RESEND_API_KEY", "key"), patch.object(
             email, "MAIL_FROM_ADDRESS", "noreply@example.org"
         ), patch.object(email.resend.Emails, "send") as send:
-            email.notify_billing_issue("a@example.org", "issue", "A")
+            email.send_project_invite_email("a@example.org", "Someone", "Title")
             email.send_general_invite_email("a@example.org", "Someone")
             email.send_data_table_complete_email(
                 "a@example.org", "T", ["c"], 1, "P", "pid", "rid"

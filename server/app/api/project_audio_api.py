@@ -53,7 +53,7 @@ async def create_project_audio_overview(
         return JSONResponse(
             status_code=403,
             content={
-                "message": "Audio overview creation limit reached. Please upgrade your subscription plan."
+                "message": reason or "Audio overview creation limit reached."
             },
         )
 

@@ -21,7 +21,6 @@ from app.api.conversation_api import conversation_router
 from app.api.discover_api import discover_router
 from app.api.highlight_api import highlight_router
 from app.api.message_api import message_router
-from app.api.onboarding_api import onboarding_router
 from app.api.paper_api import paper_router
 from app.api.paper_audio_api import paper_audio_router
 from app.api.paper_image_api import paper_image_router
@@ -40,7 +39,6 @@ from app.api.projects.projects_data_table_api import projects_data_table_router
 from app.api.projects.projects_invitation_api import (
     router as projects_invitation_router,
 )
-from app.api.referral import referral_router
 from app.api.search_api import search_router
 from app.api.subscription import subscription_router
 from app.api.webhook_api import webhook_router
@@ -111,11 +109,9 @@ app.include_router(project_charts_router, prefix="/api/projects/charts")
 app.include_router(paper_tag_router, prefix="/api/paper/tag")
 app.include_router(
     subscription_router, prefix="/api/subscription"
-)  # Subscription routes
+)  # Usage and limits of this instance
 app.include_router(webhook_router, prefix="/api/webhooks")  # Webhook routes
-app.include_router(onboarding_router, prefix="/api/onboarding")
 app.include_router(discover_router, prefix="/api/discover")
-app.include_router(referral_router, prefix="/api/referral")
 app.include_router(zotero_router, prefix="/api/zotero")
 
 setup_admin(app)  # Setup admin interface

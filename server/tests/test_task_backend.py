@@ -82,7 +82,7 @@ class CloudTasksPayload(unittest.TestCase):
 
     def test_eta_becomes_a_utc_schedule_time(self):
         eta = datetime(2026, 11, 3, 1, 2, 3, 456000, tzinfo=timezone.utc)
-        task = self.backend.build_task("delayed_referral_settlement_callback", {}, eta=eta)
+        task = self.backend.build_task("periodic_zotero_sync", {}, eta=eta)
         self.assertEqual(task["scheduleTime"], "2026-11-03T01:02:03.456Z")
 
     def test_generated_ids_are_unique_and_url_safe(self):

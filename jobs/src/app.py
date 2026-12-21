@@ -65,7 +65,6 @@ RUNNABLE_TASKS = frozenset(
         "upload_and_process_file",
         "process_data_table",
         "periodic_zotero_sync",
-        "delayed_referral_settlement_callback",
     }
 )
 

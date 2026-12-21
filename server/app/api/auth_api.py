@@ -26,12 +26,11 @@ from app.database.crud.paper_crud import paper_crud
 from app.database.crud.projects.project_role_invitation_crud import (
     project_role_invitation_crud,
 )
-from app.database.crud.subscription_crud import subscription_crud
 from app.database.crud.user_crud import user as user_crud
 from app.database.crud.zotero_crud import zotero_crud
 from app.database.crud.zotero_import_crud import zotero_import_crud
 from app.database.database import get_db
-from app.database.models import PaperStatus, Project
+from app.database.models import PaperStatus, Project, SubscriptionPlan
 from app.database.models import Session as DBSession
 from app.database.models import User
 from app.database.telemetry import track_event
@@ -40,6 +39,7 @@ from app.helpers.email import (
     CLIENT_DOMAIN,
     send_project_invite_email,
 )
+from app.helpers.subscription_limits import get_instance_plan
 from app.schemas.user import CurrentUser, UserCreateWithProvider, UserUpdate
 from app.schemas.zotero import (
     ZoteroConnectResponse,
@@ -113,7 +113,7 @@ async def update_profile(
     user_crud.update(db=db, db_obj=db_user, obj_in=UserUpdate(name=name))
     db.refresh(db_user)
 
-    is_user_active = subscription_crud.is_user_active(db, db_user)
+    is_user_active = get_instance_plan() == SubscriptionPlan.RESEARCHER
     updated_current_user = CurrentUser(
         id=uuid.UUID(str(db_user.id)),
         email=str(db_user.email),

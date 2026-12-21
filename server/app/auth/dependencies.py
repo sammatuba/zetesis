@@ -2,9 +2,10 @@ import logging
 import uuid
 from typing import Annotated, Optional
 
-from app.database.crud.subscription_crud import subscription_crud
 from app.database.crud.user_crud import user as user_crud
 from app.database.database import get_db
+from app.database.models import SubscriptionPlan
+from app.helpers.subscription_limits import get_instance_plan
 from app.schemas.user import CurrentUser
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import APIKeyHeader
@@ -58,7 +59,7 @@ def get_current_user(
 
     id_as_uuid = uuid.UUID(str(db_user.id))
 
-    is_user_active = subscription_crud.is_user_active(db, db_user)
+    is_user_active = get_instance_plan() == SubscriptionPlan.RESEARCHER
 
     # Return CurrentUser model
     return CurrentUser(

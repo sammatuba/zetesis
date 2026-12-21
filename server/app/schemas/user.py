@@ -102,7 +102,8 @@ class CurrentUser(BaseModel):
     picture: Optional[str] = None
     is_email_verified: bool = False
 
-    # is_active describes if the user account is on the RESEARCHER or BASIC plan
+    # is_active says whether the limits of this instance are those of the
+    # RESEARCHER plan (true) or of the BASIC plan (false)
     is_active: bool = False
     is_blocked: bool = False
 

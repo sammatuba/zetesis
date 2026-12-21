@@ -42,7 +42,6 @@ dependencies = [
     "posthog>=4.2.0",
     "resend>=2.10.0",
     "celery>=5.5.3",
-    "stripe>=12.3.0",
     "pypdf>=6.21.2",
     "exa-py>=1.0.0",
     "e2b-code-interpreter>=1.0.0",

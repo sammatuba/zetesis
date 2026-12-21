@@ -1,15 +1,14 @@
 """
-Subscription limits and enforcement utilities.
+Usage limits and their enforcement.
 
-This module defines the subscription plans and their associated limits,
-and provides functions to check if a user can perform certain actions
-based on their subscription plan.
+This instance takes no payment. Every user has the limits of one plan, the one
+named by SELF_HOSTED_PLAN (researcher when it is unset or not a plan). This
+module defines the limits of each plan and the checks built on them.
 """
 
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
 from typing import Dict, Optional
 
 from app.database.crud.audio_overview_crud import audio_overview_crud
@@ -19,8 +18,7 @@ from app.database.crud.paper_crud import paper_crud
 from app.database.crud.projects.project_crud import project_crud
 from app.database.crud.projects.project_data_table_crud import data_table_job_crud
 from app.database.crud.projects.project_paper_crud import project_paper_crud
-from app.database.crud.subscription_crud import subscription_crud
-from app.database.models import Project, ProjectRole, SubscriptionPlan, SubscriptionStatus
+from app.database.models import Project, ProjectRole, SubscriptionPlan
 from app.database.telemetry import track_event
 from app.schemas.user import CurrentUser
 from sqlalchemy.orm import Session
@@ -37,7 +35,7 @@ PROJECTS_KEY = "projects"
 DISCOVER_SEARCHES_KEY = "discover_searches_weekly"
 PROJECT_PAPERS_KEY = "project_papers"
 
-# Define subscription plan limits
+# The limits of each plan
 SUBSCRIPTION_LIMITS = {
     SubscriptionPlan.BASIC: {
         PAPER_UPLOAD_KEY: 10,
@@ -62,46 +60,29 @@ SUBSCRIPTION_LIMITS = {
 }
 
 
-def _self_hosted_plan() -> Optional[SubscriptionPlan]:
-    """SELF_HOSTED_PLAN grants every user a plan without Stripe (a personal
-    instance has no billing). Unset keeps the subscription lookup."""
+DEFAULT_PLAN = SubscriptionPlan.RESEARCHER
+
+
+def get_instance_plan() -> SubscriptionPlan:
+    """The plan whose limits apply to every user of this instance.
+
+    It is the one named by SELF_HOSTED_PLAN, and researcher when that is unset
+    or not a plan. No subscription row is read to decide it."""
     value = (os.getenv("SELF_HOSTED_PLAN") or "").strip().lower()
     if not value:
-        return None
+        return DEFAULT_PLAN
     try:
         return SubscriptionPlan(value)
     except ValueError:
-        logger.warning(f"SELF_HOSTED_PLAN={value!r} is not a plan; ignoring")
-        return None
+        logger.warning(
+            f"SELF_HOSTED_PLAN={value!r} is not a plan; using {DEFAULT_PLAN.value}"
+        )
+        return DEFAULT_PLAN
 
 
 def get_user_subscription_plan(db: Session, user: CurrentUser) -> SubscriptionPlan:
-    """
-    Get the user's current subscription plan.
-    Returns BASIC if no active subscription is found.
-    """
-    forced = _self_hosted_plan()
-    if forced is not None:
-        return forced
-
-    subscription = subscription_crud.get_by_user_id(db, user.id)
-
-    if not subscription:
-        return SubscriptionPlan.BASIC
-
-    # Check if subscription is active and not expired
-    if (
-        subscription.current_period_end
-        and subscription.current_period_end > datetime.now(timezone.utc)
-    ):
-        if subscription.status in [
-            SubscriptionStatus.ACTIVE,
-            SubscriptionStatus.TRIALING,
-        ]:
-            return SubscriptionPlan(subscription.plan)
-
-    # If subscription is expired or inactive, return BASIC
-    return SubscriptionPlan.BASIC
+    """The plan whose limits apply to this user: the plan of the instance."""
+    return get_instance_plan()
 
 
 def get_plan_limits(plan: SubscriptionPlan) -> Dict:
@@ -132,7 +113,7 @@ def get_user_knowledge_base_size(db: Session, user: CurrentUser) -> int:
 
 def can_user_upload_paper(db: Session, user: CurrentUser) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can upload a new paper based on their subscription limits.
+    Check if a user can upload a new paper within the limits.
 
     Returns:
         tuple: (can_upload: bool, error_message: Optional[str])
@@ -160,13 +141,9 @@ def can_user_upload_paper(db: Session, user: CurrentUser) -> tuple[bool, Optiona
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your paper upload limit ({int(paper_limit)} papers) for the {plan_name} plan. Please upgrade your subscription to upload more papers, or delete existing papers to free up space.",
+            f"You have reached your paper upload limit ({int(paper_limit)} papers). Delete existing papers to upload more.",
         )
 
     return True, None
@@ -210,13 +187,9 @@ def can_user_add_papers_to_project(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"This project has reached its limit of {int(project_paper_limit)} papers for the {plan_name} plan. Please upgrade your subscription or remove papers from this project to add more.",
+            f"This project has reached its limit of {int(project_paper_limit)} papers. Remove papers from this project to add more.",
         )
 
     return True, None
@@ -226,7 +199,7 @@ def can_user_create_audio_overview(
     db: Session, user: CurrentUser
 ) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can create a new audio overview based on their subscription limits.
+    Check if a user can create a new audio overview within the limits.
 
     Returns:
         tuple: (can_create: bool, error_message: Optional[str])
@@ -254,13 +227,9 @@ def can_user_create_audio_overview(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your audio overview limit ({int(audio_overview_limit)} audio overviews per week) for the {plan_name} plan. Please upgrade your subscription to create more audio overviews.",
+            f"You have reached your audio overview limit ({int(audio_overview_limit)} audio overviews per week).",
         )
 
     return True, None
@@ -270,7 +239,7 @@ def can_user_create_project(
     db: Session, user: CurrentUser
 ) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can create a new project based on their subscription limits.
+    Check if a user can create a new project within the limits.
 
     Returns:
         tuple: (can_create: bool, error_message: Optional[str])
@@ -305,13 +274,9 @@ def can_user_create_project(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your project limit ({int(project_limit)} projects) for the {plan_name} plan. Please upgrade your subscription to create more projects.",
+            f"You have reached your project limit ({int(project_limit)} projects).",
         )
 
     return True, None
@@ -321,7 +286,7 @@ def can_user_access_knowledge_base(
     db: Session, user: CurrentUser
 ) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can access their knowledge base based on their subscription limits.
+    Check if a user can access their knowledge base within the limits.
 
     Returns:
         tuple: (can_access: bool, error_message: Optional[str])
@@ -349,13 +314,9 @@ def can_user_access_knowledge_base(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your knowledge base size limit ({int(kb_limit)} MB) for the {plan_name} plan. Please upgrade your subscription to access more data.",
+            f"You have reached your knowledge base size limit ({int(kb_limit)} MB).",
         )
 
     return True, None
@@ -365,7 +326,7 @@ def can_user_create_data_table_job(
     db: Session, user: CurrentUser
 ) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can create a new data table extraction job based on their subscription limits.
+    Check if a user can create a new data table extraction job within the limits.
 
     Returns:
         tuple: (can_create: bool, error_message: Optional[str])
@@ -395,13 +356,9 @@ def can_user_create_data_table_job(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your data table extraction job limit ({int(data_table_limit)} jobs per week) for the {plan_name} plan. Please upgrade your subscription to create more data table extraction jobs.",
+            f"You have reached your data table extraction job limit ({int(data_table_limit)} jobs per week).",
         )
 
     return True, None
@@ -411,7 +368,7 @@ def can_user_run_discover_search(
     db: Session, user: CurrentUser
 ) -> tuple[bool, Optional[str]]:
     """
-    Check if a user can run a discover search based on their subscription limits.
+    Check if a user can run a discover search within the limits.
 
     Returns:
         tuple: (can_search: bool, error_message: Optional[str])
@@ -437,13 +394,9 @@ def can_user_run_discover_search(
             },
             db=db,
         )
-        plan_name = {
-            SubscriptionPlan.BASIC: "Basic",
-            SubscriptionPlan.RESEARCHER: "Researcher",
-        }.get(plan, "Basic")
         return (
             False,
-            f"You have reached your discover search limit ({int(search_limit)} searches per week) for the {plan_name} plan. Please upgrade your subscription to run more discover searches.",
+            f"You have reached your discover search limit ({int(search_limit)} searches per week).",
         )
 
     return True, None
