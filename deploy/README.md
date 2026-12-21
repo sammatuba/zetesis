@@ -102,6 +102,8 @@ deploy/deploy.sh backup-now      # ad-hoc dump to the bucket (backups/ prefix)
 
 Rollback: Cloud Run keeps revisions; `gcloud run services update-traffic openpaper --to-revisions=<rev>=100 --region asia-southeast1`.
 
+A release is staged first and promoted after a check, as the records in `docs/work` show: `gcloud run services update openpaper --no-traffic --tag=<name> --container=client --image=<client@digest> --container=server --image=<server@digest>`, a smoke check on the tag address, then `update-traffic`. `deploy.sh deploy` replaces the whole service and moves traffic at once.
+
 ## Behaviour to expect
 
 - **Cold start** 10 to 20 s on the first request after idle; the three
@@ -157,8 +159,9 @@ With `TASK_BACKEND` unset everything runs as in `DEVELOPMENT.md`
 
 ## The public address: a Cloudflare Worker
 
-The one public address is `https://zetesis.sammatuba.com`, a custom domain of
-the Worker in `deploy/cloudflare`. The Worker uses a fixed Cloud Run upstream,
+The one public address is `https://zetesis.sammatuba.com`, the only custom
+domain of the Worker `zetesis` in `deploy/cloudflare`. The Worker has no
+`workers.dev` address. The Worker uses a fixed Cloud Run upstream,
 streams requests and responses, follows no redirects, and marks responses
 `no-store`. A request for any other hostname of the Worker is answered with a
 308 to the canonical one (`CANONICAL_HOST` in `wrangler.jsonc`), path and query

@@ -1,15 +1,14 @@
 {
-  "name": "papers",
+  "name": "zetesis",
   "account_id": "8cb8c98e46cb95e53dd9569a8e53d34e",
   "main": "worker.mjs",
   "compatibility_date": "2026-10-15",
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
-  // Every hostname the Worker answers on. The canonical one is served; with
-  // CANONICAL_HOST set, the others are sent to it.
+  // The one hostname the Worker answers on. A hostname added here later is
+  // sent to CANONICAL_HOST unless it is the canonical one.
   "routes": [
-    { "pattern": "zetesis.sammatuba.com", "custom_domain": true },
-    { "pattern": "papers.sammatuba.com", "custom_domain": true }
+    { "pattern": "zetesis.sammatuba.com", "custom_domain": true }
   ],
   "vars": {
     "UPSTREAM_ORIGIN": "https://openpaper-1061746501640.asia-southeast1.run.app",

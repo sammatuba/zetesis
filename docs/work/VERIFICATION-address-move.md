@@ -50,6 +50,26 @@ The jobs service can stay on its new revision: the task it lost was only ever qu
 - A connected assistant must be added again at `https://zetesis.sammatuba.com/api/mcp`. Its tokens were issued for the old address.
 - The folder bindings in `ai-safety` store the old address, and `workspace.py` refuses an online check against a different one. It has no command to move a binding. Not built.
 
-## Left for later
+## After the owner signed in: the old addresses removed
 
-- The two old redirect addresses in the Google OAuth client, the two old origins in the bucket rule, and the two `papers` hostnames. They stay until the owner has signed in on the new address and says whether the old hostnames go.
+The owner approved the full cleanup on 2026-12-21 ("yes ok with full cleanup"), with the old hostnames to go once a sign-in at the new address had happened. The service log of `openpaper-00061-van` then showed a Google sign-in callback answered 302 and project pages answered 200, with no response of 500 or above.
+
+1. A second release, for the second review of the billing removal: build `b8aeeadf-6a6e-49d2-8fb3-5cb07a6adb5f`, tag `master-6c763a51`, staged without traffic as `openpaper-00064-kim`, checked, then moved to 100%. The smoke check passes on the live address.
+2. Worker: deployed under the name `zetesis` with the one custom domain `zetesis.sammatuba.com` and no `workers.dev` address (version `034efaf3-4d81-4cd1-bd71-ef82f6b47ea3`). The hostname moved from the Worker `papers` with no failed request in six checks three seconds apart. The Worker `papers` was then deleted, which removed `papers.sammatuba.workers.dev` and `papers.sammatuba.com`.
+3. Bucket rule: only `https://zetesis.sammatuba.com`. Checked from outside: the bucket allows the new origin and no longer allows the old one.
+4. Cloud Run: the three test addresses and 14 revisions deleted. Kept: `openpaper-00064-kim` (live) and `openpaper-00061-van`; `openpaper-jobs-00013-6f8` (live) and `openpaper-jobs-00012-ztl`.
+5. Artifact Registry: 49 images deleted in two passes, each time after a check that no kept revision or job uses them. Nine remain: those of the four kept revisions, and the two that the backup and migration jobs run (`backup:master-9fb3c91c`, `server:master-c3d53fdc`). Both job images still resolve.
+6. The 61 source archives of past builds in the Cloud Build bucket deleted (332 MiB).
+7. `npx wrangler logout`. No Cloudflare credential is left on this machine.
+
+## Rollback from here
+
+- To the release before the second review fixes: `gcloud run services update-traffic openpaper --region asia-southeast1 --to-revisions=openpaper-00061-van=100`.
+- The address cannot be rolled back by a command any more. The old hostnames and the revisions built for them are gone. To bring one back, follow "To move the address" in `deploy/README.md`.
+- The "Rollback" section above describes the state before this cleanup and no longer applies.
+
+## Left for the owner
+
+- Remove the two old redirect addresses (`https://papers.sammatuba.workers.dev/...`) from the Google OAuth client. They are harmless and unused.
+- Old links to `papers.sammatuba.workers.dev` no longer answer. The project links and bindings in `ai-safety` name that address; changing them belongs to a session there. `workspace.py` has no command to move a binding to a new address.
+- Add the connector again at `https://zetesis.sammatuba.com/api/mcp`.

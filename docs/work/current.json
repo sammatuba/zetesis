@@ -1,6 +1,6 @@
 {
   "intent": "docs/work/AUDIT-openpaper-research-workflow.md",
-  "phase": "Zetesis is live at https://zetesis.sammatuba.com on openpaper-00061-van, with the billing code removed. The two papers addresses redirect to it. Open: the owner's signed-in check, and the deletion of old revisions, images and hostnames.",
+  "phase": "Zetesis is live at https://zetesis.sammatuba.com on openpaper-00064-kim, with the billing code removed and the old addresses, revisions and images cleaned up.",
   "branch": "master",
   "gcp": {
     "project": "openpaper-sammatuba",
@@ -8,7 +8,7 @@
     "region": "asia-southeast1",
     "public_url": "https://openpaper-1061746501640.asia-southeast1.run.app"
   },
-  "next_action": "For the owner after 2026-12-21: sign in at https://zetesis.sammatuba.com and check the home page, a project, a PDF and Add Papers; add the ChatGPT connector again at https://zetesis.sammatuba.com/api/mcp; rename the application on Google's consent screen; set CROSSREF_MAILTO; say whether the two papers hostnames are removed. Then the deletion of old revisions and images, from the list the owner approves. Open for the application: a command in workspace.py to move a binding to a new address. Earlier items: Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
+  "next_action": "For the owner after 2026-12-21: remove the two old papers.sammatuba.workers.dev redirect addresses from the Google OAuth client; add the ChatGPT connector again at https://zetesis.sammatuba.com/api/mcp (Claude Code: claude mcp add --transport http zetesis https://zetesis.sammatuba.com/api/mcp); rename the application on Google's consent screen; set CROSSREF_MAILTO. Open for the application: a command in workspace.py to move a binding to a new address (the ai-safety bindings name the old one); a third review of the last billing fixes. Earlier items: Refresh the ChatGPT connector so get_project_investigation is listed, and try it on a live project. Open from the 2026-12-04 audit follow-up (docs/work/AUDIT-openpaper-research-workflow.md): the stored form for sharing more than one passage with a finding, the coaching allowance, the Swarm PDF upload, and the gcloud personal configuration naming the work account. Research status is not kept here: it is in ../ai-safety/STATUS.md (newest entry first) and ../ai-safety/projects/README.md. Research organization: docs/work/STRATEGY-research-organization.md, the sections of 14 December 2026 (approved by the owner that day): research CLI sessions start in ai-safety; the owner writes and an assistant guides; the capstone is done again by hand as the first guided pass, after the owner creates a new OpenPaper project. Open for the application from that record: test whether Claude Code can sign in to the connector at /api/mcp, and collect the points where the owner did not know what to ask as input for guided pages.",
   "blocked_on": [],
   "updated": "2026-12-21",
   "done": [
@@ -71,7 +71,7 @@
   "pilot_session_authorization": "Operator explicitly approved temporary owner session, at most 30 minutes, token memory-only, delete on finish, in resumed session",
   "rollout": {
     "worker_url": "https://zetesis.sammatuba.com",
-    "worker_version": "663399a8-e478-4674-a2e5-e299f05d3ea8",
+    "worker_version": "034efaf3-4d81-4cd1-bd71-ef82f6b47ea3",
     "cloud_build": "01c4c5da-c4d8-4ed9-abb9-9584aa1bd2a4",
     "bootstrap": "complete including hostname CORS and queue",
     "mcp_keys": "initialized in Secret Manager",
@@ -713,7 +713,7 @@
     "docs/work/INTENT-remove-billing.md",
     "docs/work/VERIFICATION-remove-billing.md"
   ],
-  "status": "Released on openpaper-00061-van at 100% traffic (images master-98a6e7c8); jobs on openpaper-jobs-00013-6f8. Rollback is two steps, in docs/work/VERIFICATION-address-move.md.",
+  "status": "Released on openpaper-00064-kim at 100% traffic (images master-6c763a51); jobs on openpaper-jobs-00013-6f8 (master-98a6e7c8). Rollback is openpaper-00061-van.",
   "blockers": [],
   "single_release_line": {
     "intent": "docs/work/INTENT-single-release-line.md",
@@ -766,12 +766,33 @@
     "guide": "deploy/README.md, section 'The public address: a Cloudflare Worker'",
     "date": "2026-12-21",
     "to": "https://zetesis.sammatuba.com",
-    "status": "Cut over. Not signed in by anyone yet. The old redirect addresses, bucket origins and hostnames are kept until the owner says."
+    "status": "Done. The owner signed in at the new address; the Worker is named zetesis and answers only on zetesis.sammatuba.com; the papers Worker and both papers hostnames are deleted."
   },
   "remove_billing": {
     "intent": "docs/work/INTENT-remove-billing.md",
     "verification": "docs/work/VERIFICATION-remove-billing.md",
-    "review": ".meos/reviews/20261221T022956Z.md (rework; the six findings applied, not reviewed again)",
-    "status": "Released with the address move on openpaper-00061-van."
+    "review": ".meos/reviews/20261221T022956Z.md and .meos/reviews/20261221T031056Z.md (both rework; findings applied)",
+    "status": "Released on openpaper-00064-kim. Two independent reviews said rework; the findings of both are applied, and the second set was not reviewed again."
+  },
+  "cleanup_2026_12_21": {
+    "record": "docs/work/VERIFICATION-address-move.md",
+    "kept": {
+      "web": [
+        "openpaper-00064-kim",
+        "openpaper-00061-van"
+      ],
+      "jobs": [
+        "openpaper-jobs-00013-6f8",
+        "openpaper-jobs-00012-ztl"
+      ],
+      "images": 9
+    },
+    "deleted": {
+      "revisions": 14,
+      "test_tags": 3,
+      "images": 49,
+      "build_source_archives": 61,
+      "cloudflare": "Worker papers with papers.sammatuba.workers.dev and papers.sammatuba.com"
+    }
   }
 }

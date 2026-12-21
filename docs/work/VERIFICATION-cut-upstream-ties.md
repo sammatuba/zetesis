@@ -39,7 +39,7 @@ A review before the commit found a fault in the first version of the email chang
 - Client `sha256:41c77ea036d321e15d88386a678a44c15b600c75f114caf0e777af8f0e14df72`, staged without traffic as `openpaper-00058-jac`, smoke-checked, then moved to 100%. The server container is the one of `openpaper-00056-yey`; the commit changes only a test on the server.
 - Before the build: a local production build of the client, then a search of all of `.next/static` and `.next/server` for `openpaper.ai`, `khoj`, the Plausible and Google tags and the PostHog and Stripe keys. The only match is the credit line on the sign-in page.
 - The bodies of `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource/api/mcp` on the live service hold no name of the original project.
-- Rollback from here: `openpaper-00056-yey` (the same with the leftover address), or `openpaper-00054-sos` (before the rename).
+- Rollback at the time: `openpaper-00056-yey` or `openpaper-00054-sos`. Both were deleted later the same day, after the owner signed in at the new address; see [VERIFICATION-address-move.md](VERIFICATION-address-move.md).
 
 ## Live checks after traffic moved
 
