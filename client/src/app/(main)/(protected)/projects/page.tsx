@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Button } from "@/components/ui/button";
 import { Project } from "@/lib/schema";
+import { projectName } from "@/lib/markdown-text";
 import { useProjects } from "@/hooks/useProjects";
 import { PlusCircle, Target, BookOpen, FileText, Info, Search, Headphones, MessageCircle, Table, Users, X, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -59,7 +60,7 @@ function ProjectsPage() {
 			// Search filter
 			if (searchQuery.trim()) {
 				const query = searchQuery.toLowerCase();
-				const matchesTitle = project.title.toLowerCase().includes(query);
+				const matchesTitle = projectName(project.title).toLowerCase().includes(query);
 				const matchesDescription = project.description?.toLowerCase().includes(query);
 				if (!matchesTitle && !matchesDescription) return false;
 			}

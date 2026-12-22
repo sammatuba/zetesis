@@ -9,6 +9,7 @@ import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { PostHogProvider, ThemeProvider } from "@/lib/providers";
 import { SidebarController } from "@/components/utils/SidebarAutoCollapse";
+import { PageTitle } from "@/components/utils/PageTitle";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -21,7 +22,6 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Zetesis",
 	description: "Read research papers, record findings, and tie each claim to its evidence.",
 	icons: {
 		icon: "/icon.svg"
@@ -71,6 +71,7 @@ export default function RootLayout({
 							<SidebarProvider>
 								<AppSidebar />
 								<SidebarInset>
+									<PageTitle />
 									<AppHeader />
 									<SidebarController>
 										{children}

@@ -131,8 +131,9 @@ export function WorkspaceBar() {
 
     return (
         <div className="shrink-0 border-b">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 md:px-4">
-                <nav aria-label="Project destinations" className="flex min-w-0 items-center gap-0.5 overflow-x-auto">
+            <div className="@container flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 md:px-4">
+                {/* Sized by the bar, not the window: an open paper leaves it as narrow as a phone. It wraps, so no destination is ever out of sight. */}
+                <nav aria-label="Project destinations" className="flex min-w-0 flex-wrap items-center gap-0.5">
                     {DESTINATIONS.map(item => {
                         const active = isActive(item.path);
                         return (
@@ -142,11 +143,11 @@ export function WorkspaceBar() {
                                 href={base + item.path + (item.key === "write" ? blockQuery : "")}
                                 aria-current={active ? "page" : undefined}
                                 className={cn(
-                                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm transition-colors sm:px-2.5 focus-visible:outline-2 focus-visible:outline-ring",
+                                    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-1.5 text-[13px] transition-colors @2xl:px-2.5 @2xl:text-sm focus-visible:outline-2 focus-visible:outline-ring",
                                     active ? "bg-blue-50 font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" : "text-muted-foreground hover:bg-accent hover:text-foreground",
                                 )}
                             >
-                                <item.icon aria-hidden className="hidden h-4 w-4 sm:block" />
+                                <item.icon aria-hidden className="hidden h-4 w-4 @2xl:block" />
                                 {item.label}
                             </Link>
                         );

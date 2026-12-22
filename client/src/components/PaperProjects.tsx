@@ -13,6 +13,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
 import { fetchFromApi, getProjectsForPaper, refusalMessage } from '@/lib/api';
+import { plainExcerpt, projectName } from "@/lib/markdown-text";
 import { useProjects } from '@/hooks/useProjects';
 import { useSubscription, isProjectAtLimit } from '@/hooks/useSubscription';
 import { Button } from './ui/button';
@@ -121,7 +122,7 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
 
     const projectsToAdd = allProjects.filter(p => !projects.some(pp => pp.id === p.id));
     const filteredProjectsToAdd = projectsToAdd.filter(project =>
-        project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        projectName(project.title).toLowerCase().includes(searchQuery.toLowerCase()) ||
         (project.description && project.description.toLowerCase().includes(searchQuery.toLowerCase()))
     );
 
@@ -214,8 +215,8 @@ export function PaperProjects({ id, view = 'full' }: PaperProjectsProps) {
                                 {filteredProjectsToAdd.map(project => (
                                     <div key={project.id} className="flex items-center justify-between gap-2 p-2 border rounded-md">
                                         <div className='min-w-0 flex-1'>
-                                            <div className="font-semibold truncate">{project.title}</div>
-                                            {project.description && <div className="text-sm text-muted-foreground line-clamp-2">{project.description}</div>}
+                                            <div className="font-semibold truncate">{projectName(project.title)}</div>
+                                            {project.description && <div className="text-sm text-muted-foreground line-clamp-2">{plainExcerpt(project.description)}</div>}
                                         </div>
                                         <Button
                                             size="sm"

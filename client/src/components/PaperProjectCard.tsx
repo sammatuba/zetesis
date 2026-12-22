@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Project } from "@/lib/schema";
+import { projectName } from "@/lib/markdown-text";
 import { Button } from "@/components/ui/button";
 import {
 	AlertDialog,
@@ -47,7 +48,7 @@ export function PaperProjectCard({
 			>
 				<div className="flex-1 min-w-0">
 					<h3 className="font-medium truncate group-hover:text-primary transition-colors">
-						{project.title}
+						{projectName(project.title)}
 					</h3>
 					{updatedAt && (
 						<span className="block text-xs text-muted-foreground mt-0.5">

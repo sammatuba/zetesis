@@ -432,6 +432,7 @@ function LibraryTableContent({
 									{selectable && (
 										<TableHead className="w-12 text-center">
 											<Checkbox
+												aria-label="Select all papers"
 												checked={allAvailableSelected}
 												onCheckedChange={handleSelectAll}
 												disabled={availablePapers.length === 0}
@@ -523,6 +524,7 @@ function LibraryTableContent({
 														<CheckCheck className="h-5 w-5 text-green-500 mx-auto" />
 													) : (
 														<Checkbox
+															aria-label={`Select ${paper.title || "untitled paper"}`}
 															checked={selectedPapers.has(paper.id)}
 															onCheckedChange={(checked) =>
 																handleSelect(paper.id, !!checked)

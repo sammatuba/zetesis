@@ -20,6 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import type { Block, Investigation } from "@/lib/investigation";
 import { quotation } from "@/lib/investigation-preview";
+import { hasMarkdown } from "@/lib/markdown-text";
+import { FoldMarkdown } from "@/components/fold/FoldMarkdown";
 import { Button } from "@/components/ui/button";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
 import { useInvestigation } from "@/components/project/InvestigationProvider";
@@ -43,6 +45,11 @@ const PROVENANCE: Record<Block["provenance"]["kind"], string> = {
     imported: "Imported — unverified origin",
 };
 
+// The server asks for a review of every imported paragraph nobody has reviewed, and of
+// every paragraph whose evidence changed. Only the second is about evidence.
+const awaitsImportReview = (block: Block) => block.provenance.kind === "imported" && !block.provenance.reviewed;
+const citesEvidence = (block: Block) => block.finding_ids.length > 0 || block.claim_ids.length > 0;
+
 // The review step between choosing evidence and inserting a block. Only one
 // can be open at a time for the whole manuscript.
 type Manual = { sectionId: string; text: string; kind: "paragraph" | "source_quote"; findingIds: string[] };
@@ -64,10 +71,9 @@ export function DraftView() {
 
     const sections = doc.manuscript.sections;
     const blockCount = sections.reduce((total, section) => total + section.blocks.length, 0);
-    const reviewCount = sections.reduce(
-        (total, section) => total + section.blocks.filter(block => validation.blocks[block.id] === "review_needed").length,
-        0,
-    );
+    const needReview = sections.flatMap(section => section.blocks).filter(block => validation.blocks[block.id] === "review_needed");
+    const importedCount = needReview.filter(awaitsImportReview).length;
+    const reviewCount = needReview.length - importedCount;
 
     // An empty manuscript starts with the first section ready to write into.
     // The choice is remembered so the area does not snap shut after the first
@@ -149,6 +155,7 @@ export function DraftView() {
                         <span>
                             {sections.length} {sections.length === 1 ? "section" : "sections"} · {blockCount} {blockCount === 1 ? "block" : "blocks"}
                         </span>
+                        {importedCount > 0 && <span data-imported-unreviewed>{importedCount} imported, not reviewed yet</span>}
                         {reviewCount > 0 && (
                             <span className="inline-flex items-center gap-1 font-medium text-yellow-700 dark:text-yellow-400">
                                 <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
@@ -220,6 +227,11 @@ export function DraftView() {
                     // request or proposal in it survives collapsing.
                     const mounted = open || section.id in addOpen;
                     const panelId = "add-" + section.id;
+                    // One press covers imported prose only. A paragraph that cites evidence is reviewed on its own,
+                    // because that review also accepts the evidence as it now stands.
+                    const importedProse = section.blocks
+                        .filter(block => validation.blocks[block.id] === "review_needed" && awaitsImportReview(block) && !citesEvidence(block))
+                        .map(block => block.id);
 
                     return (
                         <section key={section.id} id={"section-" + section.id} className="min-w-0 scroll-mt-6 space-y-5">
@@ -265,6 +277,13 @@ export function DraftView() {
                                     </div>
                                 )}
                             </div>
+
+                            {canEdit && importedProse.length > 1 && (
+                                <Button type="button" variant="outline" size="sm" data-review-section onClick={() => void save(importedProse)}>
+                                    <CheckCircle2 aria-hidden className="h-4 w-4" />
+                                    Mark {importedProse.length} imported paragraphs as reviewed
+                                </Button>
+                            )}
 
                             {section.blocks.length === 0 && (
                                 <p className="text-sm text-muted-foreground">Nothing written in this section yet.</p>
@@ -437,6 +456,53 @@ export function DraftView() {
     );
 }
 
+// A paragraph with tables, bold text or links reads as formatted text and opens for editing on a
+// press. The stored text is not changed by either. Plain prose stays an ordinary field.
+function ParagraphText({ id, text, onText }: { id: string; text: string; onText: (value: string) => void }) {
+    const canEdit = useCanEdit();
+    const [editing, setEditing] = useState(false);
+    const fieldId = "paragraph-" + id;
+    const formatted = !editing && hasMarkdown(text);
+
+    useEffect(() => {
+        if (editing) window.document.getElementById(fieldId)?.focus();
+    }, [editing, fieldId]);
+
+    if (formatted) {
+        return (
+            <div className="group/text min-w-0" data-formatted-paragraph>
+                <div
+                    className={cn("-mx-2 rounded-md px-2 py-1.5", canEdit && "cursor-text transition-colors hover:bg-muted/60")}
+                    onClick={event => {
+                        // A press on a link follows it, and selecting text to copy does not open the editor.
+                        if (!canEdit || (event.target as HTMLElement).closest("a") || window.getSelection()?.toString()) return;
+                        setEditing(true);
+                    }}
+                >
+                    <FoldMarkdown text={text} prefix={fieldId} className="prose-base leading-7" />
+                </div>
+                {canEdit && (
+                    <button type="button" onClick={() => setEditing(true)} className="mt-1 rounded-sm text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                        Edit paragraph
+                    </button>
+                )}
+            </div>
+        );
+    }
+    return (
+        <div
+            // Typing the first symbol of a table must not close the field under the writer.
+            onFocus={() => setEditing(true)}
+            onBlur={event => {
+                // Leaving the window keeps the field as the active element: the writer comes back to it.
+                if (window.document.activeElement !== event.target) setEditing(false);
+            }}
+        >
+            <ProseField id={fieldId} label="Paragraph" hideLabel size="lead" maxLength={10000} placeholder="Write this paragraph…" value={text} onChange={onText} />
+        </div>
+    );
+}
+
 interface ManuscriptBlockProps {
     doc: Investigation;
     block: Block;
@@ -444,12 +510,13 @@ interface ManuscriptBlockProps {
     // Server validation of the saved block; absent until it has been saved.
     state?: string;
     onText: (value: string) => void;
-    // Editors only: acknowledge that the cited evidence changed.
+    // Editors only: acknowledge an imported paragraph, or that the cited evidence changed.
     onReviewed?: () => void;
 }
 
 function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: ManuscriptBlockProps) {
     const assistant = block.provenance.kind === "assistant";
+    const importReview = state === "review_needed" && awaitsImportReview(block);
 
     return (
         <article id={"block-" + block.id} className="min-w-0 scroll-mt-6 space-y-2">
@@ -474,15 +541,7 @@ function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: M
                     />
                 </div>
             ) : (
-                <ProseField
-                    label="Paragraph"
-                    hideLabel
-                    size="lead"
-                    maxLength={10000}
-                    placeholder="Write this paragraph…"
-                    value={block.text}
-                    onChange={onText}
-                />
+                <ParagraphText id={block.id} text={block.text} onText={onText} />
             )}
 
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -491,7 +550,19 @@ function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: M
                     {PROVENANCE[block.provenance.kind] || block.provenance.kind}
                 </span>
                 {block.provenance.edited && <span>human edited</span>}
-                {state === "review_needed" ? (
+                {importReview ? (
+                    <>
+                        <span className="inline-flex items-center gap-1">
+                            <CircleDashed aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                            Not reviewed yet{citesEvidence(block) && " — check its evidence too"}
+                        </span>
+                        {onReviewed && (
+                            <button type="button" onClick={onReviewed} className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                                Mark as reviewed
+                            </button>
+                        )}
+                    </>
+                ) : state === "review_needed" ? (
                     <span className="inline-flex items-center gap-1 font-medium text-yellow-700 dark:text-yellow-400">
                         <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
                         Evidence changed — review needed
@@ -525,7 +596,7 @@ function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: M
                 </ul>
             )}
 
-            {state === "review_needed" && onReviewed && (
+            {state === "review_needed" && !importReview && onReviewed && (
                 <Button type="button" variant="outline" size="sm" onClick={onReviewed}>
                     <CheckCircle2 aria-hidden className="h-4 w-4" />
                     Reviewed changed evidence

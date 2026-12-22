@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import {
     ProjectWorkspaceProvider,
     useProjectWorkspace,
@@ -13,6 +13,8 @@ import { InvestigationProvider } from "@/components/project/InvestigationProvide
 import { WorkspaceBar } from "@/components/project/investigation/WorkspaceBar";
 import { ReadingsProvider } from "@/components/project/reading/ReadingsProvider";
 import PdfUploadTracker from "@/components/PdfUploadTracker";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { projectName } from "@/lib/markdown-text";
 
 // The right-slot panels and the add-papers sheet are fetched when first needed,
 // so a project opens without their code or their requests.
@@ -20,6 +22,8 @@ const loadReader = () => import("@/components/project/ReaderPanel").then(module 
 const loadBrief = () => import("@/components/project/BriefPanel").then(module => module.BriefPanel);
 const loadArtifacts = () => import("@/components/project/ArtifactsPanel").then(module => module.ArtifactsPanel);
 const loadAddPapers = () => import("@/components/project/AddPapersSheet").then(module => module.AddPapersSheet);
+
+const VIEW_NAMES: Record<string, string> = { overview: "Overview", read: "Read", evidence: "Evidence", draft: "Write", discuss: "Discuss", conversations: "Discuss", past: "Discuss" };
 
 // Shared workspace shell for every project route: breadcrumb header on top,
 // papers + chats rail on the left, route content in the middle, and the
@@ -30,6 +34,10 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         project, projectError, projectDenied, papers, activePaperId, readerMode, uploadJobs, refetchPapers, railCollapsed, rightPanel, openPaperIds, addPapersOpen,
         closeReader, closeBrief, closeArtifacts, setAddPapersOpen,
     } = useProjectWorkspace();
+
+    // The view first: a browser tab shows only the start of its name.
+    const view = VIEW_NAMES[usePathname().split("/")[3] ?? ""] ?? "Canvas";
+    useDocumentTitle(projectDenied ? "Project" : project && `${view} · ${projectName(project.title)}`);
 
     // Fetch the panels' code once the project is on screen and the page is idle,
     // so the first open does not wait on the network and loading the project

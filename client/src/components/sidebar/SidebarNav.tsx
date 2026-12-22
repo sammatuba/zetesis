@@ -1,5 +1,6 @@
 "use client"
 
+import { projectName } from "@/lib/markdown-text";
 import Link from "next/link";
 import {
     SidebarGroup,
@@ -66,7 +67,7 @@ export function SidebarNav({ user, papers, conversations, projects }: SidebarNav
                                     url={item.url}
                                     items={projects}
                                     getItemUrl={(project) => `/projects/${project.id}`}
-                                    getItemName={(project) => project.title}
+                                    getItemName={(project) => projectName(project.title)}
                                     viewAllUrl="/projects"
                                     viewAllText="View all projects"
                                     defaultOpen={false}

@@ -115,7 +115,7 @@ export function PdfToolbar({
 			{/* Left section: Page navigation */}
 			<div className="flex items-center gap-1">
 				<Button
-					onClick={goToPreviousPage}
+					onClick={goToPreviousPage} aria-label="Previous page"
 					size="sm"
 					variant="ghost"
 					className="h-8 w-8 p-0"
@@ -127,7 +127,7 @@ export function PdfToolbar({
 					{currentPage} / {numPages || "?"}
 				</span>
 				<Button
-					onClick={goToNextPage}
+					onClick={goToNextPage} aria-label="Next page"
 					size="sm"
 					variant="ghost"
 					className="h-8 w-8 p-0"
@@ -161,7 +161,7 @@ export function PdfToolbar({
 									variant="ghost"
 									size="sm"
 									className="absolute right-0 top-1/2 -translate-y-1/2 h-6 w-6 p-0"
-									onClick={handleClearSearch}
+									onClick={handleClearSearch} aria-label="Clear search"
 								>
 									<X size={12} />
 								</Button>
@@ -288,7 +288,7 @@ export function PdfToolbar({
 				{/* Zoom controls */}
 				<div className="flex items-center gap-1">
 					<Button
-						onClick={zoomOut}
+						onClick={zoomOut} aria-label="Zoom out"
 						size="sm"
 						variant="ghost"
 						className="h-8 w-8 p-0"
@@ -299,7 +299,7 @@ export function PdfToolbar({
 						{Math.round(scale * 100)}%
 					</span>
 					<Button
-						onClick={zoomIn}
+						onClick={zoomIn} aria-label="Zoom in"
 						size="sm"
 						variant="ghost"
 						className="h-8 w-8 p-0"
@@ -353,7 +353,7 @@ export function PdfToolbar({
 			<div className="flex md:hidden items-center">
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<Button size="sm" variant="ghost" className="h-8 w-8 p-0">
+						<Button aria-label="More paper actions" size="sm" variant="ghost" className="h-8 w-8 p-0">
 							<EllipsisVertical size={16} />
 						</Button>
 					</DropdownMenuTrigger>

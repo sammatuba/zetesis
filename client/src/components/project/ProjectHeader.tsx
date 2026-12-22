@@ -28,17 +28,19 @@ import { ProjectRail } from "@/components/project/ProjectRail";
 import { EditProjectButton } from "@/components/project/EditProjectDialog";
 import { useProjectWorkspace } from "@/components/project/ProjectWorkspaceProvider";
 import { ProjectRole } from "@/lib/schema";
+import { plainExcerpt, projectName } from "@/lib/markdown-text";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Wraps the project-name crumb: the description surfaces as a hover tooltip
 // instead of taking layout space anywhere.
 function TitleWithDescription({ description, children }: { description?: string; children: React.ReactNode }) {
-    if (!description) return <>{children}</>;
+    const summary = plainExcerpt(description, 320);
+    if (!summary) return <>{children}</>;
     return (
         <Tooltip>
             <TooltipTrigger asChild>{children}</TooltipTrigger>
             <TooltipContent side="bottom" align="start" className="max-w-sm">
-                {description}
+                {summary}
             </TooltipContent>
         </Tooltip>
     );
@@ -112,12 +114,12 @@ export function ProjectHeader() {
                             // reader tabs survive breadcrumb navigation.
                             <TitleWithDescription description={project?.description}>
                                 <BreadcrumbLink asChild className="truncate">
-                                    <Link onNavigate={leaveBrief} href={`/projects/${projectId}`}>{project?.title}</Link>
+                                    <Link onNavigate={leaveBrief} href={`/projects/${projectId}`}>{project && projectName(project.title)}</Link>
                                 </BreadcrumbLink>
                             </TitleWithDescription>
                         ) : (
                             <TitleWithDescription description={project?.description}>
-                                <BreadcrumbPage className="truncate font-medium">{project?.title}</BreadcrumbPage>
+                                <BreadcrumbPage className="truncate font-medium">{project && projectName(project.title)}</BreadcrumbPage>
                             </TitleWithDescription>
                         )}
                         {project && project.role === ProjectRole.Admin && (

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, FileText, FolderKanban, Command, Loader2, Highlighter, ChevronDown, ChevronUp, MessageSquareText } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { fetchFromApi } from "@/lib/api";
+import { plainExcerpt, projectName } from "@/lib/markdown-text";
 import { PaperResult, SearchResults } from "@/lib/schema";
 import { useProjects } from "@/hooks/useProjects";
 
@@ -55,7 +56,7 @@ export function HomeSearch() {
         const lowerQuery = query.toLowerCase();
         return allProjects
             .filter((p) =>
-                p.title.toLowerCase().includes(lowerQuery) ||
+                projectName(p.title).toLowerCase().includes(lowerQuery) ||
                 p.description?.toLowerCase().includes(lowerQuery)
             )
             .slice(0, 3);
@@ -270,10 +271,10 @@ export function HomeSearch() {
                                         >
                                             <FolderKanban className="h-4 w-4 text-primary flex-shrink-0" />
                                             <div className="min-w-0">
-                                                <p className="font-medium truncate">{project.title}</p>
+                                                <p className="font-medium truncate">{projectName(project.title)}</p>
                                                 {project.description && (
                                                     <p className="text-sm text-muted-foreground truncate">
-                                                        {project.description}
+                                                        {plainExcerpt(project.description)}
                                                     </p>
                                                 )}
                                             </div>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { legacyCase } from "@/lib/investigation-preview";
 import type { Claim, Investigation } from "@/lib/investigation";
 import { claimLine, claimPapers, groundingLine, uncaptured } from "@/lib/grounding";
+import { projectName } from "@/lib/markdown-text";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -256,7 +257,7 @@ export function OverviewView() {
             <fieldset disabled={!loaded} className="min-w-0 space-y-8">
                 <header>
                     <p className="text-xs font-medium text-muted-foreground">
-                        <span className="[overflow-wrap:anywhere]">{project?.title}</span> · {papers.length} {papers.length === 1 ? "paper" : "papers"} · {activeFindings} {activeFindings === 1 ? "finding" : "findings"} · {doc.claims.length - archivedCount} {doc.claims.length - archivedCount === 1 ? "claim" : "claims"}
+                        <span className="[overflow-wrap:anywhere]">{project && projectName(project.title)}</span> · {papers.length} {papers.length === 1 ? "paper" : "papers"} · {activeFindings} {activeFindings === 1 ? "finding" : "findings"} · {doc.claims.length - archivedCount} {doc.claims.length - archivedCount === 1 ? "claim" : "claims"}
                     </p>
                     <div className="mt-2"><FoldedPreview /></div>
                     <h1 className="sr-only">{doc.case.question.trim() || "The case: no question yet"}</h1>

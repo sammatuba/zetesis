@@ -11,6 +11,7 @@ import { PostHogProvider, ThemeProvider } from "@/lib/providers";
 import { SharePaperButton } from '@/components/SharePaperButton';
 
 import { SidebarController } from "@/components/utils/SidebarAutoCollapse";
+import { PageTitle } from "@/components/utils/PageTitle";
 import Image from "next/image";
 import Link from "next/link";
 import { ManageProjectsButton } from "@/components/ManageProjectsButton";
@@ -27,7 +28,6 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Zetesis",
 	description: "Read research papers, record findings, and tie each claim to its evidence.",
 	icons: {
 		icon: "/icon.svg"
@@ -74,6 +74,7 @@ export default function RootLayout({
 				<ThemeProvider>
 					<AuthProvider>
 						<PostHogProvider>
+							<PageTitle />
 							<SidebarProvider>
 								<AppSidebar />
 								<SidebarInset>

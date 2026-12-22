@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:textfold": "node scripts/test-textfold.cjs && node scripts/test-fold-view.cjs && node scripts/test-fold-map.cjs && node scripts/test-camera.cjs && node scripts/test-project-canvas.cjs && node scripts/test-investigation-snapshot.cjs && node scripts/test-investigation-provider.cjs && node scripts/test-reads.cjs && node scripts/test-investigation.cjs && node scripts/test-grounding.cjs && node scripts/test-reading.cjs && node scripts/test-reading-drafts.cjs && node scripts/test-reading-companion.cjs",
+    "test:textfold": "node scripts/test-textfold.cjs && node scripts/test-fold-view.cjs && node scripts/test-fold-map.cjs && node scripts/test-camera.cjs && node scripts/test-project-canvas.cjs && node scripts/test-investigation-snapshot.cjs && node scripts/test-investigation-provider.cjs && node scripts/test-reads.cjs && node scripts/test-investigation.cjs && node scripts/test-grounding.cjs && node scripts/test-reading.cjs && node scripts/test-reading-drafts.cjs && node scripts/test-reading-companion.cjs && node scripts/test-markdown-text.cjs",
     "test:research-overview:browser": "node scripts/check-project-research-overview.cjs",
     "test:project-workflow:browser": "node scripts/check-project-workflow.cjs",
     "go": "yarn install && yarn build && yarn start",

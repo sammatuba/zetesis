@@ -1,9 +1,10 @@
 'use client';
 
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { PdfHighlighterViewer, RenderedHighlightPosition } from '@/components/PdfHighlighterViewer';
 import { Button } from '@/components/ui/button';
 import { fetchFromApi } from '@/lib/api';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 
@@ -104,6 +105,8 @@ export function PaperReader({ id, initialTool, uploadJobId, onToolChange, worksp
     const [loadTools, setLoadTools] = useState(!docked);
     useEffect(() => { if (!docked) setLoadTools(true); }, [docked]);
     const [paperData, setPaperData] = useState<PaperData | null>(null);
+    // Inside a project the tab keeps the project's name.
+    useDocumentTitle(usePathname().startsWith("/paper/") ? paperData?.title : null);
     const [loading, setLoading] = useState(true);
 
     const {

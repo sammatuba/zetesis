@@ -60,6 +60,7 @@ export function CollapsibleSidebarMenu<T extends { id: string; title?: string; }
                         <button
                             className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded disabled:text-muted-foreground/40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                             disabled={!hasSubItems}
+                            aria-label={`Show recent items in ${title}`}
                         >
                             <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
                         </button>

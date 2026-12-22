@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fetchFromApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { plainExcerpt, projectName } from "@/lib/markdown-text";
 import { preloadProject } from "@/hooks/useProjects";
 import { toast } from "sonner";
 
@@ -113,6 +114,8 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 	};
 
 	const updatedAt = project.updated_at ? formatDate(project.updated_at) : null;
+	const untitled = !project.title?.trim();
+	const summary = plainExcerpt(project.description);
 
 	return (
 		<>
@@ -126,10 +129,10 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 				}}
 			>
 				<div className="flex min-w-0 flex-1 items-baseline gap-3">
-					<h3 className="truncate text-sm font-medium">{project.title}</h3>
-					{project.description && (
+					<h3 className={`truncate text-sm font-medium ${untitled ? "italic text-muted-foreground" : ""}`}>{projectName(project.title)}</h3>
+					{summary && (
 						<span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground md:block">
-							{project.description}
+							{summary}
 						</span>
 					)}
 				</div>
@@ -166,7 +169,7 @@ export function ProjectCard({ project, onProjectUpdate, onUnlink }: {
 				</div>
 
 				{updatedAt && (
-					<span className="hidden w-16 shrink-0 text-right text-xs text-muted-foreground sm:block">
+					<span className="hidden w-28 shrink-0 whitespace-nowrap text-right text-xs text-muted-foreground sm:block">
 						{updatedAt}
 					</span>
 				)}
