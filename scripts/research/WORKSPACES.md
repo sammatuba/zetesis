@@ -51,6 +51,25 @@ bind command and `--online`. Remote title changes retain the project UUID.
 Online access requires a separately valid session; no new credential is needed
 for offline diagnostics or brief generation.
 
+## Move a binding to a new service address
+
+When the service gets a new address, move each existing binding. Name both
+addresses:
+
+```sh
+rtk proxy python3 scripts/research/workspace.py move \
+  --root ../ai-safety --project-dir projects/2026-10-apart-collusion-sprint \
+  --from-origin https://papers.sammatuba.workers.dev \
+  --origin https://zetesis.sammatuba.com
+```
+
+`move` replaces the stored origin and no other field. It refuses a binding that
+holds a third address, a binding of another workspace and an invalid address.
+Repeating it is harmless. The pinned account stays: it says which account must
+answer, not that the new address was checked. Add `--online`, with a session for
+the new address, to check the account and the project there before the write.
+Without it, run `doctor --online` later. Dated snapshots are not rewritten.
+
 ## Inspect and resume
 
 ```sh
@@ -92,6 +111,6 @@ owning local record or to a Zetesis paper note.
 rtk proxy python3 -m unittest discover -s scripts/research -p 'test_*.py'
 ```
 
-Tests cover idempotence, workspace/project/account conflicts, revoked access,
+Tests cover idempotence, address moves, workspace/project/account conflicts, revoked access,
 rename behavior, symlink/traversal rejection, metadata tampering, bounded briefs,
 source preservation, existing identity links, and sanitized API failures.

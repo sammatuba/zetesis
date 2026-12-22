@@ -1,4 +1,6 @@
 """Workspace ownership, authentication, containment and bounded context behavior."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -11,6 +13,7 @@ import uuid
 import workspace as w
 
 ORIGIN = 'https://papers.example.test'
+NEW_ORIGIN = 'https://zetesis.example.test'
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -256,6 +259,117 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'marker changed'):
             self.bind(api=api)
         self.assertEqual((self.root / 'projects/collusion' / w.BINDING).read_bytes(), before)
+
+    def move(self, old=ORIGIN, new=NEW_ORIGIN, api=None, project_dir='projects/collusion'):
+        return w.move(self.root, project_dir, old, new, api)
+
+    def new_api(self, account=None):
+        api = self.api(account)
+        api.origin = NEW_ORIGIN
+        return api
+
+    def test_move_changes_only_the_origin_and_repeats_harmlessly(self):
+        path = self.root / 'projects/collusion' / w.BINDING
+        before = self.bind(api=self.api())
+        result = self.move()
+        self.assertEqual((result['changed'], result['previous_origin'], result['origin']),
+                         (True, ORIGIN, NEW_ORIGIN))
+        self.assertTrue(result['account_pinned'])
+        self.assertFalse(result['online_access_checked'])
+        self.assertEqual(json.loads(path.read_text()), {**before, 'origin': NEW_ORIGIN})
+        stamp = path.stat().st_mtime_ns
+        self.assertFalse(self.move()['changed'])
+        self.assertEqual(path.stat().st_mtime_ns, stamp)
+        # The pinned account still decides at the new address, and the old address is refused.
+        self.assertTrue(w.doctor(self.root, 'projects/collusion', self.new_api())['online_access_checked'])
+        with self.assertRaisesRegex(ValueError, 'account'):
+            w.doctor(self.root, 'projects/collusion', self.new_api(str(uuid.uuid4())))
+        with self.assertRaisesRegex(ValueError, 'origin'):
+            w.doctor(self.root, 'projects/collusion', self.api())
+        self.assertEqual([p.name for p in path.parent.iterdir()], [w.BINDING])
+
+    def test_move_refuses_unexpected_or_invalid_origins_and_preserves_the_binding(self):
+        self.bind()
+        path = self.root / 'projects/collusion' / w.BINDING
+        before = path.read_bytes()
+        for old, new in (('https://other.test', NEW_ORIGIN), (ORIGIN, ORIGIN),
+                         (ORIGIN, 'http://zetesis.example.test'), (ORIGIN, NEW_ORIGIN + '/'),
+                         (ORIGIN, 'https://user:secret@zetesis.example.test'), ('', NEW_ORIGIN)):
+            with self.subTest(old=old, new=new), self.assertRaises(ValueError):
+                self.move(old, new)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_move_needs_a_valid_binding_of_this_workspace(self):
+        with self.assertRaises(ValueError):
+            self.move()  # No binding exists.
+        self.bind()
+        path = self.root / 'projects/collusion' / w.BINDING
+        before = path.read_bytes()
+        with self.assertRaises(ValueError):
+            self.move(project_dir='../collusion')
+        (self.root / w.MARKER).write_text(json.dumps({'schema_version': 1, 'workspace_id': str(uuid.uuid4())}))
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            self.move()
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_online_move_checks_the_new_address_before_it_writes(self):
+        self.bind(api=self.api())
+        path = self.root / 'projects/collusion' / w.BINDING
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'origin'):
+            self.move(api=self.api())  # A session for the old address.
+        with self.assertRaisesRegex(ValueError, 'account'):
+            self.move(api=self.new_api(str(uuid.uuid4())))
+        revoked = self.new_api()
+        revoked.project_identity.side_effect = ValueError('Access revoked')
+        with self.assertRaisesRegex(ValueError, 'revoked'):
+            self.move(api=revoked)
+        unexpected = self.new_api()
+        with self.assertRaisesRegex(ValueError, 'different origin'):
+            self.move('https://other.test', api=unexpected)
+        unexpected.project_identity.assert_not_called()
+        self.assertEqual(path.read_bytes(), before)
+        self.assertTrue(self.move(api=self.new_api())['online_access_checked'])
+        self.assertEqual(json.loads(path.read_text())['origin'], NEW_ORIGIN)
+
+    def test_online_move_does_not_promote_a_local_only_binding(self):
+        self.bind()
+        self.move(api=self.new_api())
+        binding = w.load_binding(self.root, 'projects/collusion')
+        self.assertEqual((binding['account_id'], binding['verification']), (None, 'local_only'))
+
+    def test_move_does_not_replace_a_binding_or_marker_changed_meanwhile(self):
+        self.bind()
+        path = self.root / 'projects/collusion' / w.BINDING
+        marker = self.root / w.MARKER
+        before, marker_before = path.read_bytes(), marker.read_bytes()
+        for victim, message in ((path, 'Binding changed'), (marker, 'marker changed')):
+            api = self.new_api()
+
+            def change(_project, victim=victim):
+                victim.write_text('AUTHORED MEANWHILE')
+                return self.account, 'Title'
+
+            api.project_identity.side_effect = change
+            with self.subTest(victim=victim.name), self.assertRaisesRegex(ValueError, message):
+                self.move(api=api)
+            self.assertEqual(victim.read_text(), 'AUTHORED MEANWHILE')
+            path.write_bytes(before)
+            marker.write_bytes(marker_before)
+
+    def test_move_command_requires_both_addresses(self):
+        self.bind()
+        base = ['workspace.py', 'move', '--root', str(self.root), '--project-dir', 'projects/collusion']
+        for extra in (['--origin', NEW_ORIGIN], ['--from-origin', ORIGIN]):
+            with self.subTest(extra=extra), patch('sys.argv', base + extra), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                w.main()
+            self.assertEqual(stop.exception.code, 2)
+        output = io.StringIO()
+        with patch('sys.argv', base + ['--from-origin', ORIGIN, '--origin', NEW_ORIGIN]), \
+                contextlib.redirect_stdout(output):
+            w.main()
+        self.assertTrue(json.loads(output.getvalue())['changed'])
 
 
 if __name__ == '__main__':unittest.main()

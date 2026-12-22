@@ -184,6 +184,8 @@ build and stage with the new `PUBLIC_ORIGIN`, then move traffic and set
 `CANONICAL_HOST` together. Sign-in cookies, unsaved drafts in the browser and
 connected assistants belong to the old address and do not follow. Remove the
 old address from places 3 and 4 only after the new one is verified.
+Research folders bound with `scripts/research/workspace.py` keep the old address
+until its `move` command changes each one.
 
 Verify on the actual hostname: sign-in and sign-out, PDF upload and rendering,
 and a streaming chat.

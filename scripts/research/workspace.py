@@ -370,6 +370,50 @@ def load_binding(root, project_dir):
         return _load_binding(workspace, project_dir)
 
 
+def move(root, project_dir, old_origin, new_origin, api=None):
+    """Replace the service address of an existing binding and nothing else.
+
+    Both addresses are explicit, so an edited binding cannot choose the address
+    that is replaced. The account pin stays: it says which account must answer,
+    not that the new address was checked. Only `api` checks the new address.
+    """
+    project_dir = str(Path(project_dir))
+    old_origin, new_origin = validate_origin(old_origin), validate_origin(new_origin)
+    if old_origin == new_origin:
+        raise ValueError('The old and the new origin are the same')
+    if api and api.origin != new_origin:
+        raise ValueError('Authenticated client origin differs from the new origin')
+    with Workspace(root) as workspace, workspace.locked():
+        directory_fd = workspace.directory(project_dir)
+        try:
+            target = str(Path(project_dir) / BINDING)
+            marker_data = workspace.read_bytes(MARKER)
+            existing_data = workspace.read_bytes(target)
+            existing = _load_binding(workspace, project_dir)
+            if parse_json(existing_data) != existing:
+                raise ValueError('Binding changed during the operation')
+            if existing['origin'] not in (old_origin, new_origin):
+                raise ValueError('Binding holds a different origin; it is preserved')
+            if api:
+                account, _title = api.project_identity(existing['project_id'])
+                if existing['account_id'] and existing['account_id'] != account:
+                    raise ValueError('Binding belongs to a different account')
+            changed = existing['origin'] != new_origin
+            if changed:
+                binding = {**existing, 'origin': new_origin}
+                validate_binding(binding)
+                if workspace.read_bytes(MARKER) != marker_data:
+                    raise ValueError('Workspace marker changed during the operation')
+                workspace.assert_current(project_dir, directory_fd)
+                workspace.write_json(target, binding, directory_fd=directory_fd, expected=existing_data)
+            return {'project_id': existing['project_id'], 'previous_origin': existing['origin'],
+                    'origin': new_origin, 'changed': changed,
+                    'account_pinned': bool(existing['account_id']),
+                    'online_access_checked': api is not None}
+        finally:
+            os.close(directory_fd)
+
+
 def doctor(root, project_dir, api=None):
     binding = load_binding(root, project_dir)
     result = {'project_id': binding['project_id'], 'workspace_valid': True,
@@ -456,12 +500,13 @@ def brief(root, project_dir, max_chars=16000, corpus_manifest=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['bind', 'doctor', 'brief'])
+    parser.add_argument('command', choices=['bind', 'move', 'doctor', 'brief'])
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--project-dir', required=True)
     parser.add_argument('--online', action='store_true')
     parser.add_argument('--project-id')
     parser.add_argument('--origin')
+    parser.add_argument('--from-origin', help='move only: the address that the binding holds now')
     parser.add_argument('--title')
     parser.add_argument('--record', action='append', default=[])
     parser.add_argument('--max-chars', type=int, default=16000)
@@ -472,6 +517,10 @@ def main():
             if not all((args.project_id, args.origin, args.title)):
                 raise ValueError('bind requires --project-id, --origin and --title')
             origin = args.origin
+        elif args.command == 'move':
+            if not all((args.from_origin, args.origin)):
+                raise ValueError('move requires --from-origin and --origin')
+            origin = args.origin
         else:
             origin = load_binding(args.root, args.project_dir)['origin']
         if args.online and args.origin != origin:
@@ -481,6 +530,8 @@ def main():
         api = Api(origin, os.getenv('OPENPAPER_SESSION_TOKEN')) if args.online else None
         if args.command == 'bind':
             result = bind(args.root, args.project_dir, args.project_id, origin, args.title, args.record, api)
+        elif args.command == 'move':
+            result = move(args.root, args.project_dir, args.from_origin, origin, api)
         elif args.command == 'doctor':
             result = doctor(args.root, args.project_dir, api)
         else:
