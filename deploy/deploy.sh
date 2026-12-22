@@ -6,7 +6,9 @@
 #   deploy/deploy.sh secret-set NAME prompt for one secret (or pipe it on stdin) and add a version
 #   deploy/deploy.sh secrets-status  which secrets exist and when they were last changed
 #   deploy/deploy.sh mcp-secrets-init generate the two MCP keys if absent
-#   deploy/deploy.sh build [backend]   build all images with Cloud Build (backend: server + jobs only)
+#   deploy/deploy.sh build [image...]  build on this machine with Docker, push what changed (default: all;
+#                                      backend: server, jobs and backup)
+#   deploy/deploy.sh build cloud [backend]   the same with Cloud Build, when Docker is not available
 #   deploy/deploy.sh migrate     run alembic migrations as a Cloud Run job
 #   deploy/deploy.sh deploy      deploy the web and jobs services
 #   deploy/deploy.sh schedule    nightly backup + daily Zotero sync (Cloud Scheduler)
@@ -244,15 +246,56 @@ cmd_secrets_status() {
   done
 }
 
-cmd_build() {
-  require_login
+ALL_IMAGES=(client server jobs caddy backup)
+
+image_context() {  # name -> build folder
+  case "$1" in caddy|backup) echo "$here/$1" ;; *) echo "$root/$1" ;; esac
+}
+
+# Build on this machine. Docker keeps finished layers, so an unchanged image is
+# a cache hit and the push sends only the layers the registry does not have.
+build_local() {  # image names
+  timeout 20 docker info >/dev/null 2>&1 || {
+    echo "Docker does not answer. Start Docker Desktop and retry, or use Cloud Build: deploy.sh build cloud" >&2; exit 1; }
+  local name url args pid pids=() failed=0
+  url="$(public_url)"
+  for name in "$@"; do
+    log "build $name:$TAG"
+    args=()
+    [[ "$name" == client ]] && args=(--build-arg "NEXT_PUBLIC_API_URL=$url")
+    # One plain amd64 image, as Cloud Build makes: no attestation index.
+    docker build --platform=linux/amd64 --provenance=false "${args[@]}" \
+      -t "$IMAGE_BASE/$name:$TAG" "$(image_context "$name")"
+  done
+  log "push → $IMAGE_BASE/*:$TAG"
+  gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin "https://${REGION}-docker.pkg.dev" >/dev/null
+  # Only after every build has passed, so a tag never names half a release.
+  for name in "$@"; do docker push --quiet "$IMAGE_BASE/$name:$TAG" & pids+=($!); done
+  for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+  (( failed == 0 )) || { echo "a push failed; run the same command again" >&2; exit 1; }
+}
+
+build_cloud() {  # [backend]
   gcloud config set project "$PROJECT_ID" >/dev/null 2>&1
-  # `build backend` rebuilds only server + jobs (the client build is the slow one).
   local config="$here/cloudbuild.yaml"
   [[ "${1:-}" == backend ]] && config="$here/cloudbuild.backend.yaml"
   log "cloud build ($(basename "$config")) → $IMAGE_BASE/*:$TAG"
   gcloud builds submit "$root" --config="$config" \
     --substitutions="_REGION=${REGION},_REPO=${REPO},_TAG=${TAG},_PUBLIC_URL=$(public_url)"
+}
+
+cmd_build() {  # [cloud [backend] | backend | image...]
+  local name
+  case "${1:-}" in
+    cloud) require_login; build_cloud "${2:-}"; return ;;
+    backend) set -- server jobs backup ;;
+    "") set -- "${ALL_IMAGES[@]}" ;;
+  esac
+  for name in "$@"; do
+    [[ " ${ALL_IMAGES[*]} " == *" $name "* ]] || { echo "unknown image '$name' (one of: ${ALL_IMAGES[*]})" >&2; exit 1; }
+  done
+  require_login
+  build_local "$@"
 }
 
 cmd_migrate() {
@@ -369,7 +412,7 @@ case "${1:-}" in
   secret-set)     shift; cmd_secret_set "$@" ;;
   secrets-status) cmd_secrets_status ;;
   mcp-secrets-init) cmd_mcp_secrets_init ;;
-  build)     cmd_build "${2:-}" ;;
+  build)     shift; cmd_build "$@" ;;
   migrate)   cmd_migrate ;;
   deploy)    cmd_deploy ;;
   schedule)  cmd_schedule ;;

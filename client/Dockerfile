@@ -26,10 +26,11 @@ ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 COPY package.json yarn.lock ./
 
 
-# Install dependencies using yarn and posthog-cli for source map uploads
-# Only run this if package.json or yarn.lock changed
-# Using --frozen-lockfile for reproducible and potentially faster installs
-RUN yarn install --frozen-lockfile && \
+# Install dependencies using yarn and posthog-cli for source map uploads.
+# Only runs again when package.json or yarn.lock changes. The cache mount keeps
+# the downloaded packages between builds on the same machine and out of the image.
+RUN --mount=type=cache,target=/usr/local/share/.cache/yarn \
+    yarn install --frozen-lockfile && \
     yarn global add @posthog/cli
 
 # Add yarn global bin to PATH
@@ -44,7 +45,9 @@ COPY . .
 
 # Build the Next.js application
 # This will only run if the code (above) or dependencies (further above) changed.
-RUN yarn build
+# NEXT_OUTPUT: see next.config.ts. The cache mount is Next's own compiler cache.
+RUN --mount=type=cache,target=/app/.next/cache \
+    NEXT_OUTPUT=standalone yarn build
 
 # Upload source maps to PostHog, then delete them from the build. Skipped
 # when the build has no PostHog secrets (self-hosted builds).
@@ -81,16 +84,22 @@ ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
 ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 
 
-# Copy the built application from the base image
-COPY --from=base /app/.next ./.next
+# The standalone server listens on HOSTNAME, and Docker sets that to the container
+# id. Caddy reaches the client at localhost:3000 (deploy/caddy/Caddyfile).
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
+
+
+# The server with only the packages it uses. Next leaves static files and public/
+# out of the standalone folder, so they are copied beside it. Do not install the
+# packages here again: that layer was 1.8 GB and most of the build and push time.
+COPY --from=base /app/.next/standalone ./
+COPY --from=base /app/.next/static ./.next/static
 COPY --from=base /app/public ./public
-COPY --from=base /app/package.json ./
-COPY --from=base /app/yarn.lock ./
 
 
-# Install only the production dependencies
-# This ensures a smaller final image by not including devDependencies
-RUN yarn install --production --frozen-lockfile
+# Without its native part, sharp is missing silently and images are served at full size.
+RUN node -e "require('sharp')"
 
 
 # Expose port 3000 to the outside world
@@ -98,4 +107,4 @@ EXPOSE 3000
 
 
 # Define the command to start the Next.js application
-CMD ["yarn", "start"]
+CMD ["node", "server.js"]

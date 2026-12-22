@@ -3,32 +3,30 @@ FROM python:3.12-slim
 # Set working directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    curl \
+# curl is for the health check. No compiler: every package in uv.lock has a wheel.
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency files
-COPY pyproject.toml uv.lock README.md ./
-
 # Install uv for faster package management
-RUN pip install uv
+RUN pip install --no-cache-dir uv
+
+# Create the non-root user before the install, so the virtualenv is written once
+# with the right owner. A recursive chown afterwards stored all of it a second time.
+RUN useradd --create-home --shell /bin/bash appuser && chown appuser:appuser /app
+USER appuser
+
+# Copy dependency files
+COPY --chown=appuser:appuser pyproject.toml uv.lock README.md ./
 
 # Install Python dependencies
-RUN uv sync --frozen
+RUN uv sync --frozen --no-cache
 
 # Copy application code and scripts
-COPY src/ ./src/
-COPY scripts/ ./scripts/
+COPY --chown=appuser:appuser src/ ./src/
+COPY --chown=appuser:appuser scripts/ ./scripts/
 
 # Make scripts executable
 RUN chmod +x scripts/*.sh
-
-# Create non-root user
-RUN useradd --create-home --shell /bin/bash appuser
-RUN chown -R appuser:appuser /app
-USER appuser
 
 # Health check for ECS
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \

@@ -5,6 +5,11 @@ import createMDX from '@next/mdx'
 const nextConfig = {
     // Configure `pageExtensions` to include markdown and MDX files
     pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+    // The production image (client/Dockerfile) sets NEXT_OUTPUT=standalone: the build
+    // then writes a server with only the packages it uses. `yarn start` needs the
+    // ordinary output, so a local build keeps it.
+    output: process.env.NEXT_OUTPUT === 'standalone' ? ('standalone' as const) : undefined,
+    outputFileTracingRoot: __dirname,
     // Enable source maps in production for error tracking
     productionBrowserSourceMaps: true,
     // Transpile packages that import CSS from node_modules

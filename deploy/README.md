@@ -95,10 +95,17 @@ By default the public URL is deterministic (`https://openpaper-<project-number>.
 
 ```bash
 deploy/deploy.sh build && deploy/deploy.sh migrate && deploy/deploy.sh deploy   # ship a change
+deploy/deploy.sh build server    # one image, for a staged release of the server alone
+deploy/deploy.sh build cloud     # Cloud Build instead of this machine
 deploy/deploy.sh logs            # web service logs
 deploy/deploy.sh logs openpaper-jobs
 deploy/deploy.sh backup-now      # ad-hoc dump to the bucket (backups/ prefix)
 ```
+
+`build` runs on this machine and needs Docker to be running. Docker keeps finished
+layers, so an unchanged image costs seconds and the push sends only new layers.
+`deploy` looks up all of client, server, jobs and caddy at the current `TAG`, so
+build all of them before it; a staged release can name one image by digest.
 
 Rollback: Cloud Run keeps revisions; `gcloud run services update-traffic openpaper --to-revisions=<rev>=100 --region asia-southeast1`.
 
@@ -126,7 +133,7 @@ A release is staged first and promoted after a check, as the records in `docs/wo
 | Item | Monthly |
 |---|---|
 | Cloud Run (web + jobs, a few hours of use) | within free tier, else under $3 |
-| Cloud Build (a few builds a week) | free tier (120 min/day) |
+| Builds | $0 on this machine; `build cloud` uses the Cloud Build free tier |
 | Cloud Tasks, Scheduler, Secret Manager | cents |
 | Neon free tier (0.5 GB) | $0 |
 | GCS (a few GB in asia-southeast1, plus egress when reading) | about $0.10 plus cents |
