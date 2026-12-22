@@ -135,43 +135,7 @@ async def run_draft_request(project_id:UUID,request_id:UUID,db:Session=Depends(g
 
 @investigation_router.post("/import/preview")
 def preview_import(project_id:UUID,bundle:dict,db:Session=Depends(get_db),actor:CurrentUser=Depends(get_required_user),include_peer_reviews:bool=False):
-    import json
-    from uuid import uuid4
-    from pydantic import ValidationError
-    from app.schemas.investigation import InvestigationDocument
+    from app.services.investigation_import import portable_document
     service.access(db,project_id,actor.id,write=True)
-    if len(json.dumps(bundle,ensure_ascii=False).encode())>2_000_000:raise HTTPException(413,'Import exceeds byte limit')
-    if bundle.get('format')!='openpaper/investigation-bundle' or type(bundle.get('version')) is not int or bundle['version']!=1:raise HTTPException(422,'Unsupported bundle')
-    try: document=InvestigationDocument.model_validate(bundle['document']).model_dump(mode='json')
-    except (KeyError,ValidationError) as error:raise HTTPException(422,'Invalid investigation bundle') from error
-    entities=[*document['claims'],*document['findings'],*document['relations'],*document['manuscript']['sections'],*[b for s in document['manuscript']['sections'] for b in s['blocks']]]
-    manuscript = document['manuscript']
-    if include_peer_reviews:
-        for review in manuscript['peer_reviews']:
-            entities.extend([review, *review['items']])
-    elif manuscript.pop('peer_reviews'):
-        raise HTTPException(422, 'Refresh Zetesis to import a bundle with peer reviews.')
-    mapping={entity['id']:str(uuid4()) for entity in entities}
-    # Paper identities are local to the exporting project. Imported entities receive new IDs.
-    positions = {}
-    for key, position in document["positions"].items():
-        kind, ref = key.split(":", 1)
-        if key == "question:question":
-            positions[key] = position
-        elif kind != "paper" and ref in mapping:
-            positions[f"{kind}:{mapping[ref]}"] = position
-    document["positions"] = positions
-    for entity in entities:entity['id']=mapping[entity['id']]
-    for finding in document['findings']:
-        source=finding['source'];locator=source.get('paper_id',source.get('origin_locator',''))
-        finding['source']={'kind':'unbound','origin_locator':locator,'notes':'Imported locator; explicitly bind current project source lines before citing.'}
-    for relation in document['relations']:
-        relation['claim_id']=mapping[relation['claim_id']];relation['finding_id']=mapping[relation['finding_id']]
-    for section in document['manuscript']['sections']:
-        for block in section['blocks']:
-            block['claim_ids']=[mapping[i] for i in block['claim_ids']];block['finding_ids']=[mapping[i] for i in block['finding_ids']]
-            block['provenance']={'kind':'imported','origin_label':'Investigation bundle','original_ids':[next(old for old,new in mapping.items() if new==block['id'])]}
-            block['dependency_pins']={}
-            block['quote_snapshot']=None
-            if block['kind']=='source_quote':block['text']=''
+    document=portable_document(bundle,include_peer_reviews=include_peer_reviews)
     return JSONResponse({'document':document,'saved':False,'warnings':['All sources require explicit project-source binding. Imported citations and dependency pins are unverified.']},headers={'Cache-Control':'private, no-store'})

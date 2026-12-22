@@ -15,7 +15,7 @@ Changed or added in this fork:
 - Findings tied to exact passages, claims, and the relations between them.
 - A manuscript view with peer-review tracking.
 - A folded reader for project briefs.
-- An MCP server, so an outside assistant can read a project and import papers.
+- An MCP server, so an outside assistant can read a project, import papers and import a saved investigation bundle.
 - Deployment to Cloud Run, with one release line.
 
 Removed in this fork: the original project's landing page, pricing page, blog, legal pages, marketing emails and analytics tags.

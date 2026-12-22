@@ -810,5 +810,15 @@
       "a source kind for findings from the owner's own experiments",
       "compact Evidence rows"
     ]
+  },
+  "review_fixes": {
+    "intent": "docs/work/INTENT-review-fixes.md",
+    "verification": "docs/work/VERIFICATION-review-fixes.md",
+    "status": "written on 2026-12-23, not released"
+  },
+  "mcp_bundle_import": {
+    "intent": "docs/work/INTENT-mcp-bundle-import.md",
+    "verification": "docs/work/VERIFICATION-mcp-bundle-import.md",
+    "status": "written and reviewed on 2026-12-23, not released"
   }
 }

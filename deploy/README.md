@@ -228,6 +228,15 @@ marker are accepted), returns 412 if stale, and requires a precondition (428) wh
 is enabled. POST returns 409 if a note already exists. The browser should keep
 the unsaved draft on conflict and reload before trying again.
 
+The import of a saved investigation uses one more path,
+`PUT /api/mcp/investigation-import`, which Caddy already sends to the server with
+the rest of `/api/*`. It takes no OAuth token: its credential is the
+`X-Import-Ticket` header, which every proxy must pass on and no log should record.
+A tool issues that ticket under OAuth and it is valid for 15 minutes. Its key is
+derived from `MCP_STORAGE_ENCRYPTION_KEY`, so replacing that secret voids open
+tickets. The route accepts at most 2,000,000 bytes. The body limits of Cloudflare
+and Cloud Run have not been checked against it.
+
 Local protocol tests use a fake verifier, and the isolated PostgreSQL tests
 exercise encrypted storage and concurrent note transactions. A real Google
 OAuth flow, ChatGPT/Work registration, client connection, and long-lived refresh

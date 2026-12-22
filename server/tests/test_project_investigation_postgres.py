@@ -1,7 +1,11 @@
 """Actual conditional HTTP persistence on the guarded disposable cluster."""
+import hashlib
+import json
 import os
+import shlex
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -623,3 +627,328 @@ class InvestigationPostgresTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(f['source']['kind']=='unbound' for f in preview['findings']))
             self.assertNotEqual(preview['claims'][0]['id'],fixture['claim']['id'])
             self.assertEqual(preview['manuscript']['sections'][0]['blocks'][0]['provenance']['kind'],'imported')
+
+    @asynccontextmanager
+    async def bundle_importer(self):
+        """The MCP app over HTTP with a fake Google token: the bearer is the email of a seeded user."""
+        import httpx
+        from unittest.mock import patch
+        from fastmcp.server.auth.auth import AccessToken
+        from fastmcp.server.auth.providers.google import GoogleProvider
+        from sqlalchemy.orm import sessionmaker
+        from app.mcp import server
+        async def verify(_self, token):
+            return AccessToken(token=token, client_id='test', scopes=['openid', 'https://www.googleapis.com/auth/userinfo.email'],
+                               claims={'email': token, 'email_verified': True, 'aud': 'test-client'})
+        sessions = sessionmaker(autoflush=False, bind=self.engine)  # as the application configures it
+        origin = 'https://papers.example.workers.dev'
+        with patch.dict(os.environ, {'CLIENT_DOMAIN': origin, 'GOOGLE_CLIENT_ID': 'test-client', 'ALLOWED_EMAILS': ''}), \
+                patch.object(GoogleProvider, 'verify_token', verify), patch.object(server, 'SessionLocal', sessions):
+            app = server.create_mcp_app()
+            transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+            async with app.lifespan(app), httpx.AsyncClient(transport=transport, base_url=origin) as client:
+                async def call(user, name, **arguments):
+                    answer = await client.post('/api/mcp', json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+                                                                 'params': {'name': name, 'arguments': arguments}},
+                                               headers={'accept': 'application/json, text/event-stream', 'mcp-protocol-version': '2025-03-26',
+                                                        'authorization': f'Bearer {user}@test.invalid'})
+                    self.assertEqual(answer.status_code, 200, answer.text)
+                    result = json.loads(next(line[6:] for line in answer.text.splitlines() if line.startswith('data: ')))['result']
+                    if result.get('isError'):
+                        return result['content'][0]['text']
+                    return result['structuredContent']
+
+                async def prepare(user, project, raw):
+                    return await call(user, 'prepare_investigation_import', project_id=str(project), sha256=hashlib.sha256(raw).hexdigest())
+
+                async def put(prepared, raw):
+                    """Send what the returned command would send."""
+                    words = shlex.split(prepared['command'].split('; ', 1)[1])
+                    headers = dict(words[i + 1].split(': ', 1) for i, word in enumerate(words) if word == '-H')
+                    return await client.request(words[words.index('-X') + 1], words[-1], content=raw, headers=headers)
+                yield SimpleNamespace(call=call, prepare=prepare, put=put)
+
+    def stored(self, project):
+        """The saved row as (revision, document), or None when nothing was written."""
+        from app.database.models import ProjectInvestigation
+        with self.Session() as db:
+            row = db.get(ProjectInvestigation, project)
+            return (row.revision, row.document) if row else None
+
+    def edit(self, project, actor, change):
+        """A save from the browser: change the current document in place, then store it."""
+        from app.schemas.investigation import SaveInvestigation
+        from app.services import investigation as service
+        with self.Session() as db:
+            row, document = service.read_document(db, project)
+            revision = row.revision if row else 0
+            change(document)
+        with self.Session() as db:
+            service.save(db, project, actor, SaveInvestigation(document=document), service.etag(project, revision))
+
+    @staticmethod
+    def clear(document):
+        from app.schemas.investigation import InvestigationDocument
+        document.clear()
+        document.update(InvestigationDocument().model_dump(mode='json'))
+
+    async def test_bundle_import_over_mcp(self):
+        from app.services import investigation as service
+        from tests.test_project_investigation import authored, synthetic_bundle
+        owner, _, _, project, _ = self.seed()
+        bundle = synthetic_bundle()
+        raw = json.dumps(bundle, ensure_ascii=False, indent=2).encode()
+        sha256 = hashlib.sha256(raw).hexdigest()
+        async with self.bundle_importer() as app:
+            ready = await app.call(owner, 'prepare_investigation_import', project_id=str(project), sha256=sha256.upper())
+            self.assertEqual({key: ready[key] for key in ('status', 'base_revision', 'expires_in_seconds')},
+                             {'status': 'ready', 'base_revision': 0, 'expires_in_seconds': 900})
+            self.assertEqual(ready['project'], {'id': str(project), 'title': 'Synthetic investigation',
+                                                'url': f'https://papers.example.workers.dev/projects/{project}'})
+            assignment, request = ready['command'].split('; ', 1)
+            self.assertEqual(assignment, "BUNDLE='REPLACE_WITH_FILE_PATH'")
+            words = shlex.split(request)
+            self.assertEqual(words[-3:], ['--data-binary', '@$BUNDLE', 'https://papers.example.workers.dev/api/mcp/investigation-import'])
+            self.assertTrue(any(word.startswith('X-Import-Ticket: ') for word in words))
+            self.assertFalse({'-L', '--location'} & set(words))
+            self.assertIn('If the path has a single quote, do not run the command', ready['next_action'])
+            path = '/tmp/a $(touch b) `touch c` "d" \\ e.json'
+            self.assertEqual(shlex.split(assignment.replace('REPLACE_WITH_FILE_PATH', path)), ['BUNDLE=' + path])
+            self.assertNotIn('warning', ready)
+            self.assertIsNone(self.stored(project))
+
+            answer = await app.put(ready, raw)
+            self.assertEqual(answer.status_code, 200, answer.text)
+            self.assertEqual(answer.headers['cache-control'], 'no-store')
+            receipt = answer.json()
+            counts = {'claims': 2, 'findings': 4, 'relations': 2, 'sections': 2, 'paragraphs': 4, 'peer_reviews': 1}
+            self.assertEqual({key: receipt[key] for key in ('status', 'saved', 'project_id', 'revision', 'sha256', 'counts',
+                                                            'paragraphs_to_review', 'sources_to_bind')},
+                             {'status': 'imported', 'saved': True, 'project_id': str(project), 'revision': 1, 'sha256': sha256,
+                              'counts': counts, 'paragraphs_to_review': 4, 'sources_to_bind': 4})
+
+            revision, document = self.stored(project)
+            self.assertEqual(revision, 1)
+            self.assertEqual(authored(document), authored(bundle['document']))
+            self.assertEqual(document['findings'][0]['source'], bundle['document']['findings'][0]['source'])
+            self.assertEqual({finding['source']['kind'] for finding in document['findings']}, {'unbound'})
+            old = [block['id'] for section in bundle['document']['manuscript']['sections'] for block in section['blocks']]
+            blocks = [block for section in document['manuscript']['sections'] for block in section['blocks']]
+            for original, block in zip(old, blocks, strict=True):
+                self.assertEqual({key: block['provenance'][key] for key in ('kind', 'reviewed', 'origin_label', 'original_ids', 'inserted_by')},
+                                 {'kind': 'imported', 'reviewed': False, 'origin_label': 'Investigation bundle sha256:' + sha256,
+                                  'original_ids': [original], 'inserted_by': str(owner)})
+                self.assertEqual(block['dependency_pins'], {})
+            with self.Session() as db:
+                view = service.representation(db, project, *service.read_document(db, project))
+            self.assertEqual(set(view['validation']['blocks'].values()), {'review_needed'})
+
+            read = await app.call(owner, 'get_project_investigation', project_id=str(project))
+            self.assertEqual((read['revision'], read['claims_total'], read['findings_total']), (1, 1, 4))  # the archived claim is left out
+            self.assertEqual([(section['paragraphs'], section['needing_review']) for section in read['manuscript']['sections']], [(2, 2), (2, 2)])
+
+    async def test_bundle_import_retry_and_race(self):
+        import asyncio
+        from threading import Barrier
+        from unittest.mock import patch
+        from app.services import investigation as service
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        real_save = service.save
+        async with self.bundle_importer() as app:
+            owner, _, _, project, _ = self.seed()
+            ready = await app.prepare(owner, project, raw)
+            self.assertEqual((await app.put(ready, raw)).json()['status'], 'imported')
+            first = self.stored(project)
+            again = await app.put(ready, raw)
+            self.assertEqual((again.status_code, again.json()['status'], again.json()['revision']), (200, 'already_imported', 1), again.text)
+            self.assertEqual(self.stored(project), first)
+
+            def rewrite(document):
+                document['manuscript']['sections'][0]['blocks'][0]['text'] = 'Rewritten by the owner.'
+            self.edit(project, owner, rewrite)
+            edited = self.stored(project)
+            again = await app.put(ready, raw)
+            self.assertEqual((again.json()['status'], again.json()['revision']), ('already_imported', 2), again.text)
+            repeated = await app.prepare(owner, project, raw)
+            self.assertEqual((repeated['status'], repeated['revision']), ('already_imported', 2))
+            self.assertNotIn('command', repeated)
+            self.assertEqual(self.stored(project), edited)
+
+            # Both uploads reach `save` before either may go on. The saved blank document matters: a row that
+            # an upload had read before `save` would hide the other upload's commit.
+            for blank in (False, True):
+                owner, _, _, project, _ = self.seed()
+                if blank:
+                    self.edit(project, owner, self.clear)
+                ready = await app.prepare(owner, project, raw)
+                self.assertEqual(ready['base_revision'], int(blank))
+                barrier = Barrier(2, timeout=60)
+                def together(*arguments):
+                    barrier.wait()
+                    return real_save(*arguments)
+                with patch.object(service, 'save', side_effect=together):
+                    answers = await asyncio.gather(app.put(ready, raw), app.put(ready, raw))
+                self.assertEqual(sorted(answer.json()['status'] for answer in answers), ['already_imported', 'imported'])
+                self.assertEqual({answer.json()['revision'] for answer in answers} | {self.stored(project)[0]}, {1 + int(blank)})
+
+    async def test_bundle_import_never_replaces_work(self):
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        def ask(document):
+            document['case']['question'] = 'The question already saved'
+        async with self.bundle_importer() as app:
+            owner, _, _, project, _ = self.seed()
+            self.edit(project, owner, ask)
+            work = self.stored(project)
+            refused = await app.prepare(owner, project, raw)
+            self.assertIn('This project already has saved work (revision 1: 0 claims, 0 findings, 0 paragraphs). Nothing was changed.', refused)
+            self.assertEqual(self.stored(project), work)
+
+            owner, _, _, project, _ = self.seed()
+            ready = await app.prepare(owner, project, raw)
+            self.edit(project, owner, ask)
+            work = self.stored(project)
+            late = await app.put(ready, raw)
+            self.assertEqual((late.status_code, late.json()['saved']), (409, False), late.text)
+            self.assertIn('changed after the ticket was issued', late.json()['detail'])
+            self.assertEqual(self.stored(project), work)
+
+            # A canvas layout alone does not count as work, but the user is told that it is replaced.
+            owner, _, _, project, _ = self.seed()
+            self.edit(project, owner, lambda document: document['positions'].update({f'paper:{uuid4()}': {'x': 1, 'y': 2}}))
+            ready = await app.prepare(owner, project, raw)
+            self.assertEqual((ready['status'], ready['base_revision']), ('ready', 1))
+            self.assertIn('saved canvas layout. The import replaces it', ready['warning'])
+            replaced = await app.put(ready, raw)
+            self.assertEqual(replaced.json()['status'], 'imported', replaced.text)
+            self.assertIn('any canvas layout saved in the project was replaced', ' '.join(replaced.json()['notes']))
+            self.assertFalse([key for key in self.stored(project)[1]['positions'] if key.startswith('paper:')])
+
+            # A ticket writes at most once: clearing the project does not make it usable again.
+            owner, _, _, project, _ = self.seed()
+            ready = await app.prepare(owner, project, raw)
+            self.assertEqual((await app.put(ready, raw)).status_code, 200)
+            self.edit(project, owner, self.clear)
+            cleared = self.stored(project)
+            self.assertEqual((await app.put(ready, raw)).status_code, 409)
+            self.assertEqual(self.stored(project), cleared)
+            renewed = await app.prepare(owner, project, raw)
+            self.assertEqual((renewed['status'], renewed['base_revision']), ('ready', 2))
+            self.assertEqual((await app.put(renewed, raw)).json()['revision'], 3)
+
+    async def test_bundle_import_roles_and_revocation(self):
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        def execute(statement, **values):
+            with self.engine.begin() as conn:
+                conn.execute(self.text(statement), values)
+        def with_editor():
+            owner, editor, outsider, project, _ = self.seed()
+            execute("UPDATE project_role SET role='editor' WHERE project_id=:p AND user_id=:u", p=project, u=editor)
+            return owner, editor, project
+        async with self.bundle_importer() as app:
+            _, viewer, outsider, project, _ = self.seed()
+            self.assertIn('403: Editing requires an editor role', await app.prepare(viewer, project, raw))
+            self.assertIn('404: Project not found', await app.prepare(outsider, project, raw))
+            self.assertIn('Invalid project_id', await app.prepare(viewer, 'not-a-uuid', raw))
+            self.assertIn('sha256 must be 64 hexadecimal characters',
+                          await app.call(viewer, 'prepare_investigation_import', project_id=str(project), sha256='a' * 63))
+
+            _, editor, project = with_editor()
+            ready = await app.prepare(editor, project, raw)
+            self.assertEqual((await app.put(ready, raw)).json()['status'], 'imported')
+
+            for change, status, detail in (
+                ("UPDATE project_role SET role='viewer' WHERE user_id=:u", 403, 'Editing requires an editor role'),
+                ('DELETE FROM project_role WHERE user_id=:u', 404, 'Project not found'),
+                ('UPDATE users SET is_blocked=true WHERE id=:u', 403, 'User not found'),
+                ('UPDATE users SET is_active=false WHERE id=:u', 403, 'User not found'),
+            ):
+                with self.subTest(change):
+                    _, editor, project = with_editor()
+                    ready = await app.prepare(editor, project, raw)
+                    execute(change, u=editor)
+                    refused = await app.put(ready, raw)
+                    self.assertEqual((refused.status_code, refused.json()), (status, {'status': 'refused', 'saved': False, 'detail': detail}))
+                    self.assertIsNone(self.stored(project))
+
+            owner, _, project = with_editor()
+            ready = await app.prepare(owner, project, raw)
+            os.environ['ALLOWED_EMAILS'] = 'someone-else@test.invalid'  # restored by bundle_importer
+            refused = await app.put(ready, raw)
+            self.assertEqual((refused.status_code, refused.json()['detail']), (403, 'Identity is not allowed'))
+            self.assertIsNone(self.stored(project))
+
+    async def test_bundle_import_converted_project(self):
+        from app.database.models import ResearchProject
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        owner, _, _, project, _ = self.seed()
+        async with self.bundle_importer() as app:
+            ready = await app.prepare(owner, project, raw)
+            with self.Session() as db:
+                db.add(ResearchProject(project_id=project, storage_generation='v2'))
+                db.commit()
+            refused = await app.put(ready, raw)
+            self.assertEqual((refused.status_code, refused.json()['detail']),
+                             (409, 'Research storage is converted; legacy investigation writes are refused'))
+            self.assertIn('This project uses converted research storage.', await app.prepare(owner, project, raw))
+            self.assertIsNone(self.stored(project))
+
+    async def test_bundle_import_failed_commit(self):
+        import logging
+        from unittest.mock import patch
+        from sqlalchemy.exc import DataError
+        from sqlalchemy.orm import Session
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        owner, _, _, project, _ = self.seed()
+        async with self.bundle_importer() as app:
+            ready = await app.prepare(owner, project, raw)
+            with patch.object(Session, 'commit', side_effect=RuntimeError('Synthetic commit failure')) as commit:
+                failed = await app.put(ready, raw)
+            commit.assert_called_once()
+            self.assertEqual(failed.status_code, 500)
+            self.assertIsNone(self.stored(project))
+
+            # A database error repeats a part of the document; neither the log nor the answer may.
+            error = DataError('INSERT', {'document': 'PLANTED text'}, Exception('CONTEXT: PLANTED text'))
+            with patch.object(Session, 'commit', side_effect=error), self.assertLogs(level='DEBUG') as logs:
+                failed = await app.put(ready, raw)
+            self.assertEqual((failed.status_code, failed.json()['status'], failed.json()['saved']), (500, 'unknown', None))
+            self.assertIn('Run the same command again', failed.json()['detail'])
+            self.assertIn('Investigation import failed in the database: DataError', ' '.join(logs.output))
+            self.assertNotIn('PLANTED', failed.text + logging.Formatter().format(logs.records[-1]) + ' '.join(logs.output))
+            self.assertIsNone(self.stored(project))
+
+            self.assertEqual((await app.put(ready, raw)).json()['status'], 'imported')
+            self.assertEqual(self.stored(project)[0], 1)
+
+    async def test_bundle_imports_take_turns(self):
+        """A refused ticket can be sent again, so only two files may be checked at once."""
+        import asyncio
+        import time
+        from threading import Lock
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        from app.mcp import server
+        from tests.test_project_investigation import synthetic_bundle
+        raw = json.dumps(synthetic_bundle()).encode()
+        owner, _, _, project, _ = self.seed()
+        lock, running, most = Lock(), 0, 0
+        def slow(*_):
+            nonlocal running, most
+            with lock:
+                running += 1
+                most = max(most, running)
+            time.sleep(0.2)
+            with lock:
+                running -= 1
+            raise HTTPException(422, 'Synthetic refusal')
+        async with self.bundle_importer() as app:
+            ready = await app.prepare(owner, project, raw)
+            with patch.object(server, 'import_bundle', side_effect=slow):
+                answers = await asyncio.gather(*(app.put(ready, raw) for _ in range(6)))
+        self.assertEqual({answer.status_code for answer in answers}, {422})
+        self.assertEqual(most, 2)

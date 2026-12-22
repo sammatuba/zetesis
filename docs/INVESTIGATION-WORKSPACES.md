@@ -71,6 +71,22 @@ omits captured source quotations/bibliography, replacing them with unbound
 locators. Preview imported bundle remaps IDs and treats all imported citations as
 untrusted. Confirm creates an unsaved document; explicitly bind current project
 source lines before citing. Imported content cannot authorize assistant requests.
+In a saved bundle, a finding whose source was already unbound keeps its own note. A
+source that was anchored or redacted loses its quotation and gets a standard sentence
+instead. The unsaved recovery file has already replaced every source note with a
+standard sentence, so an import cannot bring those notes back.
+
+An assistant with a shell on the computer that holds the file can import the same
+bundle through the MCP connector (`server/app/mcp/PROJECTS.md`). That import saves
+at once, so it takes only a project whose investigation is empty: one saved question
+is enough for a refusal. A saved canvas layout alone is not, and the import replaces
+it. To replace saved work, use the browser import, where you
+confirm it. Both imports treat the text the same way; the connector also labels each
+paragraph with the hash of the file.
+
+Only paragraphs carry the mark "imported, not reviewed". Claims, findings, case text
+and titles have no such mark, and after an import they look like text written in
+this project.
 
 Owner/admin/editor roles can edit; viewers can inspect and export. Existing
 admin-only legacy brief/settings rules remain unchanged. All edits and model

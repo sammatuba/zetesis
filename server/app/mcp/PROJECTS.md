@@ -10,9 +10,29 @@ The authenticated MCP server exposes five project operations. These tools reuse 
 | `add_paper_to_project(project_id, paper_id)` | Project admin/editor and paper owner | Checks quota and association before adding |
 | `remove_paper_from_project(project_id, paper_id)` | Project admin/editor | Unlinks association only; underlying library paper and notes remain |
 
+## Import of a saved investigation
+
+`prepare_investigation_import(project_id, sha256)` imports a bundle file that the browser exported (`openpaper/investigation-bundle`, version 1). It needs an editor role and a project whose investigation is empty.
+
+1. The assistant computes the SHA-256 of the file on the computer that holds it, and calls the tool. The tool saves nothing. It returns a `curl` command for a POSIX shell, with a ticket that is valid for 15 minutes.
+2. The assistant puts the full path of the file into the command and runs it as one shell call. If the path has a single quote, the assistant does not run the command and asks the user to rename the file; otherwise a part of the file name could run as a command. `curl` sends the raw bytes to `PUT /api/mcp/investigation-import`.
+3. The server checks the ticket, then the size and the hash of the bytes, then the account and the project role. Then it saves once.
+
+The text never passes through a tool argument, so the model does not copy it. A changed byte or a wrong hash is refused.
+
+What the import changes on purpose: all ids are new; each paragraph keeps its old id and gets a label with the hash of the file; every source arrives unbound; an unbound source keeps its note; the text of source quotations is emptied; the marks for AI-written and for already reviewed paragraphs are replaced by the mark "imported, not reviewed"; canvas positions of papers in the file are dropped, and a canvas layout saved in the project is replaced. The answer of the upload lists this and gives the counts. The counts include archived claims and findings, which `get_project_investigation` leaves out.
+
+**Success and retries.** Only `imported` and `already_imported` mean success. After any other answer, or no answer, run the same command again: it cannot write twice. The status `unknown`, or an error without the JSON answer, means that the outcome is not known until that second run. The server recognises a repeated file by the label on its paragraphs. A bundle without paragraphs has no label, so a repeat of it is refused as saved work.
+
+**Refusals.** A project with any saved work is refused; there is no option to replace it. A canvas layout alone does not count as work: the tool then gives a ticket with a warning, and the import replaces the layout. A text with a NUL character is refused, because PostgreSQL cannot store it. The answer to an invalid file names the first bad field, but never a value or a field name that only the file contains. If someone saves between the ticket and the upload, the upload answers 409 and their work stays. A project on converted research storage is refused.
+
+**What the server cannot check.** It cannot know who wrote a file. The controls are the empty-project rule, the mark on the paragraphs, and the user's approval of the tool call and of the command. Do not put this tool on an automatic allow list. There is no undo.
+
 ## Auth boundary
 
 Each tool obtains the actor exclusively through `current_user(db)` in `server/app/mcp/server.py`. This verifies the Google OAuth token and maps its email to an active, unblocked database account. No tool accepts a user ID, email, or role argument from the caller. The project and paper operations then check membership and ownership against database state.
+
+One route is an exception: `PUT /api/mcp/investigation-import` takes no OAuth token, because a shell should not hold one. Its only credential is the ticket in the `X-Import-Ticket` header, which `prepare_investigation_import` issued under OAuth. The ticket is encrypted and holds the verified email, the project, the hash of the file and the revision of the investigation. It reads nothing and writes one file once. The route checks the ticket before it reads the body or opens the database, and then checks the account, the allowlist and the project role again. It ignores the session cookie and any bearer token.
 
 Do not treat model-authored roles or paper IDs as authority. UUIDs identify resources; they do not authorize them.
 

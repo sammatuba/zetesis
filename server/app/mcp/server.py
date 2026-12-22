@@ -1,4 +1,9 @@
-"""Opt-in authenticated MCP server; all tools derive identity from OAuth."""
+"""Opt-in authenticated MCP server; all tools derive identity from OAuth.
+
+One route is outside OAuth: the investigation upload takes a ticket that a tool issued under OAuth.
+"""
+import asyncio
+import logging
 import os
 
 from cryptography.fernet import Fernet
@@ -8,7 +13,12 @@ from fastmcp.server.auth.providers.google import GoogleProvider
 from fastmcp.server.dependencies import get_access_token
 from key_value.aio.stores.postgresql import PostgreSQLStore
 from key_value.aio.wrappers.encryption.fernet import FernetEncryptionWrapper
+from fastapi import HTTPException
 from sqlalchemy import func, or_
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.mcp.research import ResearchReader
@@ -16,9 +26,13 @@ from app.mcp.research import ResearchReader
 from app.database.database import SessionLocal
 from app.database.models import Annotation, Paper, PaperNote, Project, ProjectRole, User
 from app.mcp.notes import append_note
+from app.mcp import investigation_import
 from app.mcp import project_tools
 from app.mcp import research_import
 from app.helpers.paper_search import normalize_doi
+from app.services.investigation_import import import_bundle
+
+logger = logging.getLogger(__name__)
 
 
 class PaperFile(BaseModel):
@@ -58,6 +72,9 @@ def create_mcp_app():
         base_url=public_origin, redirect_path="/api/mcp/auth/callback",
         required_scopes=["openid", "email"], client_storage=storage,
         jwt_signing_key=os.environ["MCP_JWT_SIGNING_KEY"], forward_resource=False)
+    tickets = investigation_import.ticket_box(os.environ["MCP_STORAGE_ENCRYPTION_KEY"])
+    # Checking one 2 MB file can need about 100 MB, and a refused ticket can be sent again.
+    import_slots = asyncio.Semaphore(2)
     mcp = FastMCP("Zetesis", auth=auth, instructions=(
         "Search indexed evidence with search or search_evidence, then fetch the exact item before citing. "
         "Use get_project_context to resume a project; follow next_offset and truncation flags. "
@@ -68,7 +85,18 @@ def create_mcp_app():
         "For attached PDFs use upload_paper_file, then get_paper_upload_status with the returned job_id. "
         "Never use browser automation for uploads. Submitted is not proof that extraction completed. "
         "Save only explicitly chosen paper notes with append_paper_note; reuse request_id on retries, "
-        "then get_paper_note to verify. General hypotheses remain in the research repository."))
+        "then get_paper_note to verify. "
+        "To import a saved investigation bundle file use prepare_investigation_import and run the command it returns; "
+        "never pass bundle text as an argument. General hypotheses remain in the research repository."))
+
+    def account(db, email):
+        allowed = {e.strip().lower() for e in os.getenv("ALLOWED_EMAILS", "").split(",") if e.strip()}
+        if allowed and email.lower() not in allowed:
+            raise ValueError("Identity is not allowed")
+        user = db.query(User).filter(func.lower(User.email) == email.lower(), User.is_active.is_(True), User.is_blocked.is_(False)).one_or_none()
+        if user is None:
+            raise ValueError("User not found")
+        return user
 
     def current_user(db):
         token = get_access_token()
@@ -77,13 +105,7 @@ def create_mcp_app():
         email = claims.get("email")
         if not email or verified not in (True, "true") or claims.get("aud") != client_id:
             raise ValueError("Verified Google identity required")
-        allowed = {e.strip().lower() for e in os.getenv("ALLOWED_EMAILS", "").split(",") if e.strip()}
-        if allowed and email.lower() not in allowed:
-            raise ValueError("Identity is not allowed")
-        user = db.query(User).filter(func.lower(User.email) == email.lower(), User.is_active.is_(True), User.is_blocked.is_(False)).one_or_none()
-        if user is None:
-            raise ValueError("User not found")
-        return user
+        return account(db, email)
 
     def get_owned(db, user, paper_id):
         paper = db.query(Paper).filter(Paper.id == paper_id, Paper.user_id == user.id).one_or_none()
@@ -248,6 +270,41 @@ def create_mcp_app():
         """Read the saved investigation of an accessible project: the question and position, active claims with the findings that support, challenge or qualify them, each finding's source status, the manuscript outline and reviewer requests. Stamped with the saved revision; claims and findings are paginated, follow next_offset. Edits not yet saved in a browser are absent."""
         with SessionLocal() as db:
             return ResearchReader(db, current_user(db), public_origin).investigation(project_id, offset, limit)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def prepare_investigation_import(project_id: str, sha256: str) -> dict:
+        """Prepare the import of a saved investigation bundle file (openpaper/investigation-bundle v1) into a project whose investigation is still empty. This call saves nothing: it returns a curl command that is valid for 15 minutes. It needs a shell on the computer that holds the file. Compute the hash there (sha256sum FILE) and pass the 64 characters. Then put the file path into the returned command and run it as one shell call; its JSON answer is the result. Use only a file the user exported or named. Never write, paste, retype, shorten or correct bundle text. Needs editor access. A project with any saved work is refused, so no saved text is overwritten; a saved canvas layout is replaced. Paragraphs arrive marked imported and not reviewed, and every source arrives unbound. After 'imported' or 'already_imported', check the result with get_project_investigation."""
+        with SessionLocal() as db:
+            return investigation_import.prepare(db, current_user(db), tickets, public_origin, project_id, sha256)
+
+    def store_bundle(ticket, raw):
+        with SessionLocal() as db:
+            try:
+                actor_id = account(db, ticket.email).id  # blocked or removed since the ticket was issued
+            except ValueError as error:
+                raise HTTPException(403, str(error)) from error
+            status, revision, document = import_bundle(db, ticket.project_id, actor_id, raw, ticket.revision)
+            return investigation_import.receipt(status, public_origin, ticket, revision, document)
+
+    @mcp.custom_route(investigation_import.UPLOAD_PATH, methods=["PUT"], include_in_schema=False)
+    async def receive_investigation_bundle(request: Request) -> JSONResponse:
+        """Not behind OAuth: the ticket from prepare_investigation_import is the only credential.
+
+        Open the ticket before reading the body or the database. Never log the header or the body.
+        """
+        try:
+            ticket = investigation_import.open_ticket(tickets, request.headers.get(investigation_import.TICKET_HEADER))
+            raw = await investigation_import.read_bundle(request.stream(), ticket.sha256)
+            async with import_slots:
+                body, code = await run_in_threadpool(store_bundle, ticket, raw), 200
+        except HTTPException as error:
+            body, code = {"status": "refused", "saved": False, "detail": error.detail}, error.status_code
+        except SQLAlchemyError as error:
+            # The text of a database error repeats a part of the document, so only its type is logged.
+            logger.error("Investigation import failed in the database: %s", type(error).__name__)
+            body, code = {"status": "unknown", "saved": None, "detail": "The database did not confirm the import. "
+                          "Run the same command again: it cannot write twice."}, 500
+        return JSONResponse(body, status_code=code, headers={"Cache-Control": "no-store"})
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False))
     def list_highlights(paper_id: str, limit: int = 20) -> dict:
