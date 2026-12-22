@@ -20,7 +20,7 @@ Changed or added in this fork:
 
 Removed in this fork: the original project's landing page, pricing page, blog, legal pages, marketing emails and analytics tags.
 
-The identifier `openpaper` remains in saved file formats, storage keys, cloud resource names and the repository name. Records under `docs/work` are dated and keep the name that was in use when they were written.
+The identifier `openpaper` remains in saved file formats, storage keys and cloud resource names. Records under `docs/work` are dated and keep the name that was in use when they were written.
 
 ## Running it
 

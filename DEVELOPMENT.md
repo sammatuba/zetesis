@@ -49,7 +49,7 @@ Optional (Zotero, Discover, audio, email, PostHog, admin, etc.) are documented i
 ## First-time setup
 
 ```bash
-git clone git@github.com:sammatuba/openpaper.git && cd openpaper
+git clone git@github.com:sammatuba/zetesis.git && cd zetesis
 
 # Server
 cd server && uv sync && cp .env.example .env
