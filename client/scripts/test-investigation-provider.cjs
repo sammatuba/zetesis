@@ -47,7 +47,7 @@ global.window = { ...quiet, document: quiet, location: { href: 'http://localhost
 let calls = [];
 global.fetch = (url, options = {}) => new Promise(resolve => calls.push({
     method: options.method || 'GET', sent: options.body ? JSON.parse(options.body) : null, tag: options.headers?.['If-Match'] ?? null,
-    answer: (status, document, revision = 1) => resolve({ ok: status >= 200 && status < 300, status, headers: { get: () => `"investigation:p:${revision}"` }, json: async () => ({ document, validation: { findings: {}, blocks: {} } }) }),
+    answer: (status, document, revision = 1) => resolve({ ok: status >= 200 && status < 300, status, headers: { get: () => `"investigation:p:${revision}"` }, json: async () => status >= 400 ? { detail: document } : ({ document, validation: { findings: {}, blocks: {} } }) }),
 }));
 
 const { InvestigationProvider } = require(path.join(src, 'components/project/InvestigationProvider.tsx'));
@@ -280,6 +280,54 @@ process.on('exit', code => { if (!finished && code === 0) { console.error('inves
         calls[3].answer(200, doc('after the reload'), 3);
         await next; await settle();
         assert.equal(provided.status, 'Saved');
+    }
+    // A review the server refuses is dropped with its reason. Nothing else was unsaved, and the next save goes through without it.
+    {
+        await opened();
+        const save = provided.save([B1]);
+        flush();
+        // Pressed again while the first press is on its way: nothing more to send.
+        await provided.save([B1]);
+        calls[1].answer(409, 'Review requires current accessible evidence');
+        await save; await settle();
+        assert.equal(provided.status, 'Saved');
+        assert.equal(provided.dirty, false);
+        assert.match(provided.refusal, /The review was not recorded: Review requires current accessible evidence/);
+        edit('written after the refusal');
+        const next = provided.save();
+        flush();
+        assert.deepEqual(calls[2].sent.reviewed_block_ids, [], 'a refused review does not block later saves');
+        assert.equal(provided.refusal, null);
+        calls[2].answer(200, doc('written after the refusal'), 2);
+        await next; await settle();
+        assert.deepEqual([provided.status, provided.dirty], ['Saved', false]);
+    }
+    // With other edits on screen the save has failed, the edits stay unsaved, and a retry carries them without the review.
+    {
+        await opened();
+        edit('mine');
+        const save = provided.save([B1]);
+        flush();
+        await provided.save([B2]);
+        calls[1].answer(422, 'Unknown reviewed block');
+        await save; await settle();
+        assert.deepEqual([provided.status, provided.dirty], ['Save failed', true]);
+        const retry = provided.save();
+        flush();
+        assert.deepEqual([calls[2].sent.document.case.question, calls[2].sent.reviewed_block_ids], ['mine', [B2]], 'only the refused review is dropped');
+        calls[2].answer(200, doc('mine'), 2);
+        await retry; await settle();
+        assert.deepEqual([provided.status, provided.dirty], ['Saved', false]);
+    }
+    // The same button pressed twice sends one review and leaves nothing unsaved.
+    {
+        await opened();
+        const save = provided.save([B1, B2]);
+        flush();
+        await provided.save([B1, B2]);
+        calls[1].answer(200, doc('server 1'), 2);
+        await save; await settle();
+        assert.deepEqual([provided.status, provided.dirty, calls.length], ['Saved', false, 2]);
     }
     // A review of a block that an edit has since removed is not sent either.
     {

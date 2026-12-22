@@ -5,3 +5,6 @@
 # context, so this is belt-and-braces: it keeps dev/ out even if someone later
 # replaces those COPY lines with a broad `COPY . .`.
 dev/
+
+# Compiled Python files of this machine are not the same as those of the image.
+**/__pycache__

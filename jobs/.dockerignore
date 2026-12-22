@@ -1,0 +1,4 @@
+# The Dockerfile copies named folders; this keeps the rest of the context small and secrets out of it.
+.venv
+.env*
+**/__pycache__

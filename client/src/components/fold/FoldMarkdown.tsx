@@ -1,6 +1,6 @@
 import { memo } from "react";
 import Markdown from "react-markdown";
-import type { Components } from "react-markdown";
+import type { Components, Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,8 @@ const components: Components = {
         : <span id={id} title={title}>{children}</span>,
     h2: ({ id, className, children }) => <h2 id={id === "footnote-label" ? undefined : id} className={className}>{children}</h2>,
 };
-const plugins = [remarkGfm];
+// One ~ means "about" in research prose; only ~~ strikes text out.
+const plugins: Options["remarkPlugins"] = [[remarkGfm, { singleTilde: false }]];
 
 // `prefix` keeps footnote anchors of different paragraphs apart.
 export const FoldMarkdown = memo(function FoldMarkdown({ text, prefix, className }: { text: string; prefix: string; className?: string }) {

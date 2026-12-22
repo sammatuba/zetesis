@@ -2,6 +2,7 @@
 
 import { ComponentType, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PanelBoundary } from "@/components/project/PanelBoundary";
 import { withTransition } from "@/lib/transition";
 
 type State = { Panel?: ComponentType; failed?: boolean };
@@ -46,9 +47,9 @@ export function Deferred({ load, wanted, shown, label, onDismiss, inline = false
         if (!wanted && failed) setState({});
     }, [wanted, failed]);
 
-    if (Panel) return <Panel />;
-    if (!shown) return null;
     const placement = inline ? "mx-auto my-8 w-fit self-start" : "fixed bottom-4 right-4 z-50 shadow-lg";
+    if (Panel) return <PanelBoundary label={label} shown={shown} onDismiss={onDismiss} className={placement}><Panel /></PanelBoundary>;
+    if (!shown) return null;
     if (failed) {
         return (
             <div role="alert" data-panel-notice="failed" className={`${placement} max-w-sm rounded-lg border bg-background p-4 text-sm`}>

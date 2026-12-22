@@ -269,10 +269,11 @@ build_local() {  # image names
   done
   log "push → $IMAGE_BASE/*:$TAG"
   gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin "https://${REGION}-docker.pkg.dev" >/dev/null
-  # Only after every build has passed, so a tag never names half a release.
+  # Only after every build has passed. A push that fails after another has succeeded still leaves
+  # the tag on a mix of new and old images, so nothing may be deployed until all of them are up.
   for name in "$@"; do docker push --quiet "$IMAGE_BASE/$name:$TAG" & pids+=($!); done
   for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-  (( failed == 0 )) || { echo "a push failed; run the same command again" >&2; exit 1; }
+  (( failed == 0 )) || { echo "a push failed: $TAG may now name a mix of new and old images. Run the same command again before any deploy." >&2; exit 1; }
 }
 
 build_cloud() {  # [backend]
@@ -287,8 +288,11 @@ build_cloud() {  # [backend]
 cmd_build() {  # [cloud [backend] | backend | image...]
   local name
   case "${1:-}" in
-    cloud) require_login; build_cloud "${2:-}"; return ;;
-    backend) set -- server jobs backup ;;
+    cloud)
+      [[ $# -le 2 && ( -z "${2:-}" || "$2" == backend ) ]] || {
+        echo "build cloud builds every image, or 'build cloud backend': it cannot build '${*:2}' alone" >&2; exit 1; }
+      require_login; build_cloud "${2:-}"; return ;;
+    backend) shift; set -- server jobs backup "$@" ;;
     "") set -- "${ALL_IMAGES[@]}" ;;
   esac
   for name in "$@"; do

@@ -65,13 +65,14 @@ export default function RootLayout({
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
+				{/* Outside the sign-in check, so a suspended account's screen has a name too. */}
+				<PageTitle />
 				<ThemeProvider>
 					<AuthProvider>
 						<PostHogProvider>
 							<SidebarProvider>
 								<AppSidebar />
 								<SidebarInset>
-									<PageTitle />
 									<AppHeader />
 									<SidebarController>
 										{children}

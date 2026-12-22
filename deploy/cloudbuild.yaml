@@ -1,5 +1,6 @@
-# Builds every image for the personal Cloud Run deploy. Run by deploy/deploy.sh
-# build, which supplies the substitutions. Builds run in parallel.
+# Builds every image for the personal Cloud Run deploy in Cloud Build. Run by
+# `deploy/deploy.sh build cloud`, which supplies the substitutions; the plain
+# `build` works on this machine. Builds run in parallel.
 substitutions:
   _REGION: asia-southeast1
   _REPO: openpaper

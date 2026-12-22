@@ -1,10 +1,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-// The name a page gives its browser tab once it knows what it shows. PageTitle renders it:
-// there is one <title>, so nothing overwrites a name that was set earlier.
-let current: string | null = null;
+// What a page or the project layout knows about its own name. PageTitle renders it: there is
+// one <title>, so nothing overwrites a name that was set earlier. `path` says where the name
+// holds, because it is published after the page has rendered and the reader may have moved on.
+interface PageName { name: string; path: string }
+
+let current: PageName | null = null;
 const listeners = new Set<() => void>();
-const publish = (next: string | null) => {
+const publish = (next: PageName | null) => {
     current = next;
     listeners.forEach(listener => listener());
 };
@@ -15,11 +18,11 @@ const subscribe = (listener: () => void) => {
 
 export const usePageName = () => useSyncExternalStore(subscribe, () => current, () => null);
 
-/** Names the browser tab while the calling component is on screen. */
-export function useDocumentTitle(title: string | null | undefined) {
+/** Names the browser tab on `path` and below it while the calling component is on screen. */
+export function useDocumentTitle(name: string | null | undefined, path: string) {
     useEffect(() => {
-        if (!title) return;
-        publish(title);
+        if (!name) return;
+        publish({ name, path });
         return () => publish(null);
-    }, [title]);
+    }, [name, path]);
 }

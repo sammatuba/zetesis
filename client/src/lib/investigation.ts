@@ -44,6 +44,15 @@ export type Relation = {id:string;claim_id:string;finding_id:string;relation:'su
 export type Block = {id:string;kind:'paragraph'|'source_quote'|'gap';text:string;claim_ids:string[];finding_ids:string[];provenance:{edited?:boolean;reviewed?:boolean;kind:'human'|'assembled'|'assistant'|'imported';request_id?:string;message_id?:string};dependency_pins:Record<string,string>;quote_snapshot?:Source|null};
 export type Section = {id:string;title:string;blocks:Block[]};
 export type Investigation = {positions?:Record<string,{x:number;y:number}>;format:'openpaper/investigation';version:1;case:Record<'question'|'why_it_matters'|'landscape'|'coverage_limits'|'provisional_answer'|'unresolved_tension'|'reconciliation'|'discriminating_experiment'|'update_criteria',string>&{search_date?:string|null};claims:Claim[];findings:Finding[];relations:Relation[];manuscript:{title:string;sections:Section[];peer_reviews?:PeerReview[]}};
+// The server accepts a review only when everything the paragraph rests on is current: its claims, the
+// findings it cites, and the unarchived findings related to its claims. `findings` is the server's last
+// word on each source; a source bound since then has none yet, and is left for the server to judge.
+export function reviewEvidence(doc:Investigation,block:Block,findings:Record<string,string>):{ready:boolean;findingId?:string}{
+ const byId=new Map(doc.findings.map(finding=>[finding.id,finding]));
+ const related=doc.relations.filter(relation=>block.claim_ids.includes(relation.claim_id)&&!byId.get(relation.finding_id)?.archived).map(relation=>relation.finding_id);
+ const findingId=[...new Set([...block.finding_ids,...related])].find(id=>{const finding=byId.get(id);return !finding||finding.archived||finding.source.kind!=='anchored'||['source_changed','unavailable'].includes(findings[id]);});
+ return {ready:!findingId&&!doc.claims.some(claim=>claim.archived&&block.claim_ids.includes(claim.id)),findingId};
+}
 export type InvestigationState = {document:Investigation;revision:number;validation:{findings:Record<string,string>;blocks:Record<string,string>}};
 export const emptyInvestigation=():Investigation=>({format:'openpaper/investigation',version:1,case:{question:'',why_it_matters:'',landscape:'',coverage_limits:'',provisional_answer:'',unresolved_tension:'',reconciliation:'',discriminating_experiment:'',update_criteria:''},claims:[],findings:[],relations:[],manuscript:{title:'',sections:[]}});
 export function downloadInvestigation(document:Investigation,saved:boolean){
@@ -54,11 +63,15 @@ export function downloadInvestigation(document:Investigation,saved:boolean){
  const blob=new Blob([JSON.stringify({format:'openpaper/investigation-bundle',version:1,saved,exported_at:new Date().toISOString(),document:portable},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);const link=window.document.createElement('a');link.href=url;link.download=saved?'investigation-saved.json':'investigation-unsaved.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-export class InvestigationHttpError extends Error { constructor(public status:number,message:string){super(message);} }
+// `reason` is the server's own words for a refusal, when it gave any.
+export class InvestigationHttpError extends Error { constructor(public status:number,message:string,public reason:string|null=null){super(message);} }
 export async function investigationRequest(path:string,options:RequestInit={}){
  const requestPath = (path.endsWith('/investigation') || path.endsWith('/investigation/import/preview')) ? path + '?include_peer_reviews=true' : path;
  const response=await fetch(`${process.env.NEXT_PUBLIC_API_URL||'http://localhost:8000'}${requestPath}`,{credentials:'include',...options,headers:{'Content-Type':'application/json',...options.headers}});
- if(!response.ok)throw new InvestigationHttpError(response.status,`Request failed (${response.status}). Your unsaved work is preserved.`);
+ if(!response.ok){
+  const detail=await response.json().then(body=>body?.detail,()=>null);
+  throw new InvestigationHttpError(response.status,`Request failed (${response.status}). Your unsaved work is preserved.`,typeof detail==='string'?detail:null);
+ }
  const body=await response.json();
  if(/\/investigation$/.test(path)&&(!body?.document||body.document.format!=='openpaper/investigation'||body.document.version!==1||!body.document.case||!Array.isArray(body.document.claims)||!Array.isArray(body.document.findings)||!body.document.manuscript))throw new InvestigationHttpError(502,'Invalid investigation response. Local work is preserved.');
  return {body,etag:response.headers.get('ETag')};

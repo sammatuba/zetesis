@@ -5,7 +5,7 @@ import {askInvestigation,answerStands,rememberInvestigation,denyInvestigation,fo
 import type {InvestigationTicket} from '@/lib/investigation-snapshot';
 import {useProjectWorkspace} from './ProjectWorkspaceProvider';
 
-type Context={document:Investigation;update:(fn:(draft:Investigation)=>void)=>void;save:(reviewed?:string[])=>Promise<void>;reload:()=>Promise<void>;dirty:boolean;status:string;validation:InvestigationState['validation'];loaded:boolean;revision:number;reviewProposal:(id:string)=>void};
+type Context={document:Investigation;update:(fn:(draft:Investigation)=>void)=>void;save:(reviewed?:string[])=>Promise<void>;reload:()=>Promise<void>;dirty:boolean;status:string;refusal:string|null;validation:InvestigationState['validation'];loaded:boolean;revision:number;reviewProposal:(id:string)=>void};
 const InvestigationContext=createContext<Context|null>(null);
 export const useInvestigation=()=>{const context=useContext(InvestigationContext);if(!context)throw Error('Investigation provider missing');return context;};
 // The server refused: whatever was kept for the project is no longer ours to show.
@@ -28,6 +28,10 @@ function InvestigationSession({children}:{children:ReactNode}){
  const saving=useRef(false);const saves=useRef(0);const loadedRef=useRef(false);
  // Block reviews asked for while a save was in flight, or sent with a save that failed: they go with the next save.
  const queuedReviews=useRef<string[]>([]);
+ // Reviews in the request now on its way: pressing the same button again adds nothing to them.
+ const sentReviews=useRef<{ids:string[];edit:number}>({ids:[],edit:0});
+ // Why the server refused the last save, in its own words.
+ const [refusal,setRefusal]=useState<string|null>(null);
  const reload=useCallback(async()=>{
   if(saving.current)throw new Error('A save is in progress.');
   const asked=askInvestigation(projectId),editsThen=edits.current,savesThen=saves.current;let answer;
@@ -41,7 +45,7 @@ function InvestigationSession({children}:{children:ReactNode}){
   if(edits.current!==editsThen||saves.current!==savesThen||saving.current)throw new Error('Edited or saved since the reload was asked for.');
   // The draft the reviews belonged to is being replaced.
   queuedReviews.current=[];
-  loadedRef.current=true;setDocument(body.document);setValidation(body.validation);setTag(etag);setDirty(false);setLoaded(true);setStatus('Saved');
+  loadedRef.current=true;setDocument(body.document);setValidation(body.validation);setTag(etag);setDirty(false);setLoaded(true);setStatus('Saved');setRefusal(null);
  },[projectId]);
  // Loads when the project opens, and again when access to a denied project returns before anything was loaded.
  // A loaded document is never reloaded from here: it may hold unsaved edits.
@@ -71,16 +75,25 @@ function InvestigationSession({children}:{children:ReactNode}){
  const update=(fn:(draft:Investigation)=>void)=>{if(project?.role!=='admin'&&project?.role!=='editor')return;edits.current++;setDocument(previous=>{const draft=structuredClone(previous);fn(draft);return draft;});setDirty(true);setStatus(saving.current?'Saving':'Unsaved changes');};
  const save=async(reviewed:string[]=[])=>{
   if(!loaded||!tag)return;
-  if(saving.current){queuedReviews.current.push(...reviewed);return;}
-  saving.current=true;saves.current++;const savedEdit=edits.current;setStatus('Saving');const asked=askInvestigation(projectId);
+  if(saving.current){const {ids,edit}=sentReviews.current;queuedReviews.current.push(...reviewed.filter(id=>edits.current!==edit||!ids.includes(id)));return;}
+  saving.current=true;saves.current++;const savedEdit=edits.current;setStatus('Saving');setRefusal(null);const asked=askInvestigation(projectId);
   // What this request sends is its own list: reviews that arrive while it is in flight wait in the queue for the next one.
   // Only blocks still in the draft can be reviewed.
   const present=new Set(document.manuscript.sections.flatMap(section=>section.blocks.map(block=>block.id)));
-  const sent=[...new Set([...queuedReviews.current,...reviewed])].filter(id=>present.has(id));queuedReviews.current=[];let done=false;
+  const sent=[...new Set([...queuedReviews.current,...reviewed])].filter(id=>present.has(id));queuedReviews.current=[];sentReviews.current={ids:sent,edit:savedEdit};let done=false,dropped=false;
   try{validateInvestigation(document);const {body,etag}=await investigationRequest(`/api/projects/${projectId}/investigation`,{method:'PUT',headers:{'If-Match':tag},body:JSON.stringify({document,reviewed_block_ids:sent,reviewed_proposal_ids:[...reviewedProposals.current]})});done=true;if(!rememberInvestigation(asked,body.document)){setStatus('Save failed');return;}setTag(etag);setValidation(body.validation);if(edits.current===savedEdit){setDocument(body.document);setDirty(false);setStatus('Saved');reviewedProposals.current.clear();}else{setDirty(true);setStatus('Unsaved changes');}}
-  catch(error){refused(error,asked);if(!answerStands(asked)){setStatus('Save failed');return;}if(error instanceof Error&&error.message.startsWith('Validation failed:')){setStatus(error.message);return;}setStatus(error instanceof InvestigationHttpError&&error.status===412?'Conflict':'Save failed');}
+  catch(error){refused(error,asked);if(!answerStands(asked)){setStatus('Save failed');return;}if(error instanceof Error&&error.message.startsWith('Validation failed:')){setStatus(error.message);return;}
+   const answered=error instanceof InvestigationHttpError?error:null;
+   if(answered&&[409,422].includes(answered.status)){
+    // The server judged this request and will judge it the same way again. Its reviews are dropped, so
+    // the next save carries the other edits instead of being refused for the same review.
+    dropped=sent.length>0;
+    setRefusal(dropped?`The review was not recorded: ${answered.reason||'the server refused it'}.`:answered.reason&&`The server refused the save: ${answered.reason}.`);
+    if(dropped&&!dirty&&edits.current===savedEdit&&!queuedReviews.current.length){setStatus('Saved');return;}
+   }
+   setStatus(answered?.status===412?'Conflict':'Save failed');}
   // A review that arrived during a save that succeeded has not been sent: the document is not fully saved yet.
-  finally{saving.current=false;if(!done){queuedReviews.current=[...new Set([...sent,...queuedReviews.current])];if(queuedReviews.current.length)setDirty(true);}if(done&&queuedReviews.current.length){setDirty(true);setStatus(now=>now==='Saved'?'Unsaved changes':now);}}
+  finally{saving.current=false;if(!done){if(!dropped)queuedReviews.current=[...new Set([...sent,...queuedReviews.current])];if(queuedReviews.current.length)setDirty(true);}if(done&&queuedReviews.current.length){setDirty(true);setStatus(now=>now==='Saved'?'Unsaved changes':now);}}
  };
- return <InvestigationContext.Provider value={{document,update,save,reload,dirty,status,validation,loaded,revision:Number(tag?.match(/:(\d+)(?:-[a-z]+)?"$/)?.[1]||0)/* a compressing proxy appends "-gzip" or "-zstd" to the tag */,reviewProposal:id=>reviewedProposals.current.add(id)}}>{children}</InvestigationContext.Provider>;
+ return <InvestigationContext.Provider value={{document,update,save,reload,dirty,status,refusal,validation,loaded,revision:Number(tag?.match(/:(\d+)(?:-[a-z]+)?"$/)?.[1]||0)/* a compressing proxy appends "-gzip" or "-zstd" to the tag */,reviewProposal:id=>reviewedProposals.current.add(id)}}>{children}</InvestigationContext.Provider>;
 }

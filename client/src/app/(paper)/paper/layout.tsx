@@ -71,10 +71,10 @@ export default function RootLayout({
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
+				<PageTitle />
 				<ThemeProvider>
 					<AuthProvider>
 						<PostHogProvider>
-							<PageTitle />
 							<SidebarProvider>
 								<AppSidebar />
 								<SidebarInset>

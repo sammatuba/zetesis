@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
     AlertTriangle,
     ArrowDown,
@@ -18,6 +18,7 @@ import {
     Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { reviewEvidence } from "@/lib/investigation";
 import type { Block, Investigation } from "@/lib/investigation";
 import { quotation } from "@/lib/investigation-preview";
 import { hasMarkdown } from "@/lib/markdown-text";
@@ -296,6 +297,7 @@ export function DraftView() {
                                     block={block}
                                     projectId={projectId}
                                     state={validation.blocks[block.id]}
+                                    sources={validation.findings}
                                     onText={value => update(d => { d.manuscript.sections[index].blocks[blockIndex].text = value; })}
                                     onReviewed={canEdit ? () => void save([block.id]) : undefined}
                                 />
@@ -462,11 +464,36 @@ function ParagraphText({ id, text, onText }: { id: string; text: string; onText:
     const canEdit = useCanEdit();
     const [editing, setEditing] = useState(false);
     const fieldId = "paragraph-" + id;
-    const formatted = !editing && hasMarkdown(text);
+    const markdown = useMemo(() => !editing && hasMarkdown(text), [editing, text]);
+    const formatted = markdown && !editing;
+    // Set while a press is down that began after this field opened, and once the field has lost focus to it.
+    const pressed = useRef(false);
+    const leaving = useRef(false);
 
     useEffect(() => {
         if (editing) window.document.getElementById(fieldId)?.focus();
     }, [editing, fieldId]);
+
+    // The field loses focus when a press begins. Closing it then would move the page under the
+    // pointer and the press would miss its button, so the field closes after the press has ended.
+    useEffect(() => {
+        if (!editing) return;
+        const down = () => { pressed.current = true; };
+        const up = () => {
+            pressed.current = false;
+            // The click follows the release, in the same turn.
+            if (leaving.current) window.setTimeout(() => { if (leaving.current) { leaving.current = false; setEditing(false); } });
+        };
+        window.addEventListener("pointerdown", down, true);
+        window.addEventListener("pointerup", up, true);
+        window.addEventListener("pointercancel", up, true);
+        return () => {
+            pressed.current = leaving.current = false;
+            window.removeEventListener("pointerdown", down, true);
+            window.removeEventListener("pointerup", up, true);
+            window.removeEventListener("pointercancel", up, true);
+        };
+    }, [editing]);
 
     if (formatted) {
         return (
@@ -492,10 +519,12 @@ function ParagraphText({ id, text, onText }: { id: string; text: string; onText:
     return (
         <div
             // Typing the first symbol of a table must not close the field under the writer.
-            onFocus={() => setEditing(true)}
+            onFocus={() => { leaving.current = false; setEditing(true); }}
             onBlur={event => {
                 // Leaving the window keeps the field as the active element: the writer comes back to it.
-                if (window.document.activeElement !== event.target) setEditing(false);
+                if (window.document.activeElement === event.target) return;
+                if (pressed.current) leaving.current = true;
+                else setEditing(false);
             }}
         >
             <ProseField id={fieldId} label="Paragraph" hideLabel size="lead" maxLength={10000} placeholder="Write this paragraph…" value={text} onChange={onText} />
@@ -509,14 +538,23 @@ interface ManuscriptBlockProps {
     projectId: string;
     // Server validation of the saved block; absent until it has been saved.
     state?: string;
+    // The server's validation of each saved finding's source.
+    sources: Record<string, string>;
     onText: (value: string) => void;
     // Editors only: acknowledge an imported paragraph, or that the cited evidence changed.
     onReviewed?: () => void;
 }
 
-function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: ManuscriptBlockProps) {
+function ManuscriptBlock({ doc, block, projectId, state, sources, onText, onReviewed }: ManuscriptBlockProps) {
     const assistant = block.provenance.kind === "assistant";
     const importReview = state === "review_needed" && awaitsImportReview(block);
+    // A review the server would refuse is not offered; the reader is sent to what has to be settled first.
+    const evidence = state === "review_needed" && citesEvidence(block) ? reviewEvidence(doc, block, sources) : { ready: true };
+    const settleFirst = evidence.ready ? null : evidence.findingId ? (
+        <Link href={`/projects/${projectId}/evidence?finding=${evidence.findingId}&block=${block.id}`} data-settle-evidence className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            Settle its evidence first
+        </Link>
+    ) : <span data-settle-evidence>It rests on an archived claim</span>;
 
     return (
         <article id={"block-" + block.id} className="min-w-0 scroll-mt-6 space-y-2">
@@ -554,13 +592,13 @@ function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: M
                     <>
                         <span className="inline-flex items-center gap-1">
                             <CircleDashed aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                            Not reviewed yet{citesEvidence(block) && " — check its evidence too"}
+                            Not reviewed yet{evidence.ready && citesEvidence(block) && " — check its evidence too"}
                         </span>
-                        {onReviewed && (
+                        {onReviewed && (settleFirst ?? (
                             <button type="button" onClick={onReviewed} className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
                                 Mark as reviewed
                             </button>
-                        )}
+                        ))}
                     </>
                 ) : state === "review_needed" ? (
                     <span className="inline-flex items-center gap-1 font-medium text-yellow-700 dark:text-yellow-400">
@@ -596,12 +634,14 @@ function ManuscriptBlock({ doc, block, projectId, state, onText, onReviewed }: M
                 </ul>
             )}
 
-            {state === "review_needed" && !importReview && onReviewed && (
+            {state === "review_needed" && !importReview && onReviewed && (settleFirst ? (
+                <p className="text-xs text-muted-foreground">{settleFirst}</p>
+            ) : (
                 <Button type="button" variant="outline" size="sm" onClick={onReviewed}>
                     <CheckCircle2 aria-hidden className="h-4 w-4" />
                     Reviewed changed evidence
                 </Button>
-            )}
+            ))}
         </article>
     );
 }

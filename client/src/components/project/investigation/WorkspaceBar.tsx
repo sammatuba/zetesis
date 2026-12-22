@@ -52,7 +52,7 @@ export function WorkspaceBar() {
     const params = useSearchParams();
     const previousPath = useRef(pathname);
     const { projectId, projectDenied: cutOff, rightPanel, readerMode, leaveBrief } = useProjectWorkspace();
-    const { document: doc, save, reload, dirty, status, loaded, update } = useInvestigation();
+    const { document: doc, save, reload, dirty, status, refusal, loaded, update } = useInvestigation();
     useEffect(() => {
         if (previousPath.current !== pathname && rightPanel === "brief") leaveBrief();
         previousPath.current = pathname;
@@ -209,11 +209,19 @@ export function WorkspaceBar() {
                 </div>
             )}
 
+            {/* The refusal stays readable after the failure notice below has gone: a new edit clears that one. */}
+            {refusal && !blocked && (
+                <div role="alert" data-refusal className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t bg-yellow-50 px-3 py-2 text-sm dark:bg-yellow-950/40 md:px-4">
+                    <AlertTriangle aria-hidden className="h-4 w-4 shrink-0 text-yellow-700 dark:text-yellow-400" />
+                    <p className="min-w-0 flex-1 basis-64 leading-5 [overflow-wrap:anywhere]">{refusal}{!dirty && " Nothing else is unsaved."}</p>
+                </div>
+            )}
+
             {blocked && (
                 <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t bg-yellow-50 px-3 py-2 text-sm dark:bg-yellow-950/40 md:px-4">
                     <AlertTriangle aria-hidden className="h-4 w-4 shrink-0 text-yellow-700 dark:text-yellow-400" />
-                    <p className="min-w-0 flex-1 basis-64 leading-5">
-                        {status === "Conflict" ? "Someone saved a newer version." : "The save did not go through."} Your unsaved work is still here. Download it before replacing it with the latest saved version.
+                    <p className="min-w-0 flex-1 basis-64 leading-5 [overflow-wrap:anywhere]">
+                        {status === "Conflict" ? "Someone saved a newer version." : refusal || "The save did not go through."} Your unsaved work is still here. Download it before replacing it with the latest saved version.
                     </p>
                     <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => downloadInvestigation(doc, false)}>Download unsaved</Button>
                     {status === "Save failed" && <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => void save()}>Try again</Button>}

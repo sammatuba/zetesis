@@ -106,7 +106,8 @@ export function PaperReader({ id, initialTool, uploadJobId, onToolChange, worksp
     useEffect(() => { if (!docked) setLoadTools(true); }, [docked]);
     const [paperData, setPaperData] = useState<PaperData | null>(null);
     // Inside a project the tab keeps the project's name.
-    useDocumentTitle(usePathname().startsWith("/paper/") ? paperData?.title : null);
+    const pathname = usePathname();
+    useDocumentTitle(pathname.startsWith("/paper/") ? paperData?.title : null, pathname);
     const [loading, setLoading] = useState(true);
 
     const {

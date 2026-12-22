@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
-import { useParams, usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
     ProjectWorkspaceProvider,
     useProjectWorkspace,
@@ -9,6 +9,7 @@ import {
 import { ProjectHeader } from "@/components/project/ProjectHeader";
 import { ProjectRail } from "@/components/project/ProjectRail";
 import { Deferred } from "@/components/project/Deferred";
+import { PanelBoundary } from "@/components/project/PanelBoundary";
 import { InvestigationProvider } from "@/components/project/InvestigationProvider";
 import { WorkspaceBar } from "@/components/project/investigation/WorkspaceBar";
 import { ReadingsProvider } from "@/components/project/reading/ReadingsProvider";
@@ -23,21 +24,17 @@ const loadBrief = () => import("@/components/project/BriefPanel").then(module =>
 const loadArtifacts = () => import("@/components/project/ArtifactsPanel").then(module => module.ArtifactsPanel);
 const loadAddPapers = () => import("@/components/project/AddPapersSheet").then(module => module.AddPapersSheet);
 
-const VIEW_NAMES: Record<string, string> = { overview: "Overview", read: "Read", evidence: "Evidence", draft: "Write", discuss: "Discuss", conversations: "Discuss", past: "Discuss" };
-
 // Shared workspace shell for every project route: breadcrumb header on top,
 // papers + chats rail on the left, route content in the middle, and the
 // on-demand reader panel on the right. Reader tabs, the artifacts drawer, and
 // in-flight uploads persist across navigation within the project.
 function WorkspaceShell({ children }: { children: ReactNode }) {
     const {
-        project, projectError, projectDenied, papers, activePaperId, readerMode, uploadJobs, refetchPapers, railCollapsed, rightPanel, openPaperIds, addPapersOpen,
+        projectId, project, projectError, projectDenied, papers, activePaperId, readerMode, uploadJobs, refetchPapers, railCollapsed, rightPanel, openPaperIds, addPapersOpen,
         closeReader, closeBrief, closeArtifacts, setAddPapersOpen,
     } = useProjectWorkspace();
 
-    // The view first: a browser tab shows only the start of its name.
-    const view = VIEW_NAMES[usePathname().split("/")[3] ?? ""] ?? "Canvas";
-    useDocumentTitle(projectDenied ? "Project" : project && `${view} · ${projectName(project.title)}`);
+    useDocumentTitle(projectDenied ? null : project && projectName(project.title), `/projects/${projectId}`);
 
     // Fetch the panels' code once the project is on screen and the page is idle,
     // so the first open does not wait on the network and loading the project
@@ -67,15 +64,15 @@ function WorkspaceShell({ children }: { children: ReactNode }) {
         // overflow clip also holds absolutely positioned descendants (screen-reader text deep in a long
         // editor): unclipped, they made the document taller than the window and focus scrolled the page.
         <div className="relative flex h-svh flex-col overflow-hidden">
-            <ProjectHeader />
+            <PanelBoundary label="project header"><ProjectHeader /></PanelBoundary>
             <div className="flex min-h-0 flex-1">
                 {!railCollapsed && !denied && (
                     <aside className={focusedReader ? "hidden" : "hidden border-r md:flex"}>
-                        <ProjectRail />
+                        <PanelBoundary label="list of papers and discussions" className="m-2 w-56 self-start"><ProjectRail /></PanelBoundary>
                     </aside>
                 )}
                 <main className={focusedReader ? "hidden" : "flex min-w-0 flex-1 flex-col overflow-hidden"}>
-                    <WorkspaceBar />
+                    <PanelBoundary label="bar with the project's views"><WorkspaceBar /></PanelBoundary>
                     {uploadJobs.length > 0 && !denied && (
                         <div className="shrink-0 px-4 pt-3">
                             <PdfUploadTracker initialJobs={uploadJobs} onComplete={refetchPapers} />

@@ -70,7 +70,7 @@ function ProjectPage() {
     const task = RESEARCH_TASKS.find(item => item.id === taskId);
     const brief = useMemo(() => project ? projectResearchBrief(project) : null, [project]);
     // The question saved on the Overview is the project's question. The brief's is used when there is none.
-    const { document: investigation, loaded: investigationLoaded } = useInvestigation();
+    const { document: investigation, loaded: investigationLoaded, status: investigationStatus } = useInvestigation();
     const savedQuestion = investigation.case.question.trim();
     const question = savedQuestion || (brief ? researchQuestion(brief.document) : null);
     const briefContext = project?.research_brief && brief && !brief.invalid
@@ -153,10 +153,10 @@ function ProjectPage() {
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">Read the papers, then work through a question against them and keep your conclusions in the working brief.</p>
                 <div className="mt-4 border-l-2 border-blue-500/50 pl-3">
                     <p className="text-xs font-medium text-muted-foreground">{savedQuestion ? "Research question" : "Question in the working brief"}</p>
-                    <p className="mt-1 line-clamp-3 text-sm leading-6 [overflow-wrap:anywhere]">{question || (investigationLoaded ? "What disputed question would this project resolve? Define it in the research brief." : "Loading the question…")}</p>
+                    <p className="mt-1 line-clamp-3 text-sm leading-6 [overflow-wrap:anywhere]">{question || (investigationLoaded ? "What disputed question would this project resolve? Define it in the research brief." : investigationStatus === "Loading" ? "Loading the question…" : "The saved question could not be loaded. Reload the page to try again.")}</p>
                     {savedQuestion
                         ? <Link href={`/projects/${projectId}/overview`} className="mt-2 inline-block text-xs underline underline-offset-4">Read or update it on the Overview</Link>
-                        : <button type="button" className="mt-2 text-xs underline underline-offset-4" onClick={() => openBrief("brief")}>{question ? "Read or update the brief" : "Define the research question"}</button>}
+                        : (question || investigationLoaded) && <button type="button" className="mt-2 text-xs underline underline-offset-4" onClick={() => openBrief("brief")}>{question ? "Read or update the brief" : "Define the research question"}</button>}
                 </div>
             </header>
 
