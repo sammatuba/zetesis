@@ -38,3 +38,5 @@ The identifier `openpaper` remains in saved file formats, storage keys and cloud
 ## License
 
 Zetesis is licensed under the [AGPL-3.0](./LICENSE), as Open Paper is. The source of the running version is this repository.
+
+This fork is maintained by [Sam Matuba](https://sammatuba.com).
