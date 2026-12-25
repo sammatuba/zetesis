@@ -58,3 +58,28 @@ test("sends every other hostname to the canonical one, without calling the upstr
     assert.equal((await worker.fetch(new Request("https://app.example.org/"), { ...env, CANONICAL_HOST: "evil.example/@x" })).status, 503);
   } finally { globalThis.fetch = original; }
 });
+
+test("privacy headers survive responses, aliases, configuration errors and origin failure", async (t) => {
+  const request = new Request("https://app.example.org/paper/share/excerpt");
+  const mock = t.mock.method(globalThis, "fetch", async () => new Response("ok", {
+    headers: { "content-security-policy": "default-src 'none'", "cache-control": "public" },
+  }));
+  const shared = await worker.fetch(request, env);
+  assert.equal(shared.headers.get("content-security-policy"), "default-src 'none'");
+  const login = await worker.fetch(new Request("https://app.example.org/login"), env);
+  assert.equal(login.headers.get("x-robots-tag"), null);
+  mock.mock.mockImplementation(async () => { throw new Error("internal details"); });
+  const unavailable = await worker.fetch(request, env);
+  assert.equal(unavailable.status, 502);
+  assert.doesNotMatch(await unavailable.text(), /internal details/);
+  for (const response of [shared, unavailable, await worker.fetch(request, {}),
+    await worker.fetch(request, { ...env, CANONICAL_HOST: "new.example.org" })]) {
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-frame-options"), "SAMEORIGIN");
+    assert.equal(response.headers.get("cdn-cache-control"), "no-store");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.match(response.headers.get("x-robots-tag"), /noindex/);
+    assert.ok(response.headers.get("content-security-policy"));
+  }
+});

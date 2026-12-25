@@ -1,5 +1,6 @@
 // Attributes the built JavaScript to packages, from the production source maps.
-// Run after `next build`. Usage: node scripts/measure-bundle.cjs [chunks to list, default 8]
+// Run after a local `PRIVATE_SOURCEMAPS=1 yarn build`. Keep that build private.
+// Usage: node scripts/measure-bundle.cjs [chunks to list, default 8]
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');

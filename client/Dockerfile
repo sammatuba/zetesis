@@ -47,20 +47,22 @@ COPY . .
 # This will only run if the code (above) or dependencies (further above) changed.
 # NEXT_OUTPUT: see next.config.ts. The cache mount is Next's own compiler cache.
 RUN --mount=type=cache,target=/app/.next/cache \
-    NEXT_OUTPUT=standalone yarn build
-
-# Upload source maps to PostHog, then delete them from the build. Skipped
-# when the build has no PostHog secrets (self-hosted builds).
-RUN --mount=type=secret,id=POSTHOG_ENV_ID \
+    --mount=type=secret,id=POSTHOG_ENV_ID \
     --mount=type=secret,id=POSTHOG_CLI_TOKEN \
+    set -eu; \
     if [ -s /run/secrets/POSTHOG_ENV_ID ] && [ -s /run/secrets/POSTHOG_CLI_TOKEN ]; then \
-      export POSTHOG_CLI_ENV_ID="$(cat /run/secrets/POSTHOG_ENV_ID)" && \
-      export POSTHOG_CLI_TOKEN="$(cat /run/secrets/POSTHOG_CLI_TOKEN)" && \
-      posthog-cli sourcemap inject --directory .next && \
+      export PRIVATE_SOURCEMAPS=1; \
+    fi; \
+    NEXT_OUTPUT=standalone yarn build; \
+    if [ "${PRIVATE_SOURCEMAPS:-0}" = 1 ]; then \
+      POSTHOG_CLI_ENV_ID="$(cat /run/secrets/POSTHOG_ENV_ID)"; \
+      POSTHOG_CLI_TOKEN="$(cat /run/secrets/POSTHOG_CLI_TOKEN)"; \
+      export POSTHOG_CLI_ENV_ID POSTHOG_CLI_TOKEN; \
+      posthog-cli sourcemap inject --directory .next; \
       posthog-cli sourcemap upload --directory .next; \
     else \
       echo "No PostHog secrets: skipping source map upload"; \
-    fi && \
+    fi; \
     find .next -name '*.map' -delete
 
 

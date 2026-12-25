@@ -10,8 +10,9 @@ const nextConfig = {
     // ordinary output, so a local build keeps it.
     output: process.env.NEXT_OUTPUT === 'standalone' ? ('standalone' as const) : undefined,
     outputFileTracingRoot: __dirname,
-    // Enable source maps in production for error tracking
-    productionBrowserSourceMaps: true,
+    poweredByHeader: false,
+    // Only the private upload step in the production image needs browser maps.
+    productionBrowserSourceMaps: process.env.PRIVATE_SOURCEMAPS === '1',
     // Transpile packages that import CSS from node_modules
     transpilePackages: ['react-pdf-highlighter-extended', 'pdfjs-dist'],
     // Add image remote patterns configuration

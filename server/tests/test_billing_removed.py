@@ -18,16 +18,15 @@ class BillingRemovedTests(unittest.TestCase):
     def test_telemetry_reads_no_subscription_row(self):
         self.assertFalse(hasattr(telemetry, "_lookup_subscription"))
         self.assertFalse(hasattr(telemetry, "subscription_crud"))
-        with patch.object(telemetry, "POSTHOG_API_KEY", "key"), patch.object(
-            telemetry, "DEBUG", False
-        ), patch.object(telemetry.posthog, "capture") as capture:
+        # Disabled analytics creates no client, including on a clean test host.
+        with patch.object(telemetry, "posthog") as client:
             telemetry.track_event(
                 "project_created",
                 properties={},
                 user_id="00000000-0000-4000-8000-000000000001",
             )
-            capture.assert_called_once()
-            sent = capture.call_args.kwargs["properties"]
+            client.capture.assert_called_once()
+            sent = client.capture.call_args.kwargs["properties"]
             self.assertNotIn("subscription_plan", sent)
             self.assertNotIn("subscription_status", sent)
 
